@@ -270,6 +270,8 @@ main h2 { font-size: 1.4rem; margin: 0 0 16px; opacity: .92; }
 .corps-q { min-height: 250px; }
 .corps-qtext { font-size: 1.7rem; margin: 6px 0 14px !important; }
 .corps-opts { display: grid; grid-gap: 6px; }
+.corps-name { margin-top: 12px; }
+.corps-name label { display: block; margin-bottom: 8px; }
 .corps-typed input { width: 100%; box-sizing: border-box; font-family: var(--crt-face); font-size: 1.7rem; padding: 8px 12px; color: var(--amber);
   background: #1c1206; border: 1px solid var(--amber-dim); border-radius: 3px; position: relative; z-index: 1; }
 .corps-actions { display: flex; flex-wrap: wrap; align-items: center; margin-top: 16px; }

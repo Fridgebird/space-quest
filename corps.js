@@ -18,7 +18,8 @@ window.SpaceCorps = (function () {
   };
 
   let root = null, onPass = null;
-  let exam = { answers: {}, passed: false }, examKey = null;
+  let exam = { answers: {}, passed: false, candidate: "" }, examKey = null, crewNames = [];
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   let page = "menu"; // "menu", "exam", or the number of a screen in SPACE_CORPS.screens
   let current = 0, verdict = "", marking = false, lockUntil = 0, lockTimer = null;
 
@@ -56,11 +57,13 @@ window.SpaceCorps = (function () {
     root.appendChild(head);
     if (exam.passed) {
       head.append(el("p", "corps-pass", "RESULT: PASS"),
-        el("p", null, "Congratulations, Ensign. Welcome to the Space Corps. Your details have been added to the crew manifest."),
+        el("p", null, "Congratulations, Ensign" + (exam.candidate ? " " + exam.candidate : "") + ". Welcome to the Space Corps. Your details have been added to the crew manifest."),
         el("p", "dos-cmd caret", "C:\\SPACECORP>"));
       return;
     }
-    head.appendChild(el("p", null, "Candidate status: UNREGISTERED. Answer all " + Q.length + " questions, then submit your paper for marking. You may change any answer before you submit."));
+    if (!exam.candidate) return renderCandidate(head);
+    head.append(el("p", null, "CANDIDATE: " + exam.candidate.toUpperCase()),
+      el("p", null, "Answer all " + Q.length + " questions, then submit your paper for marking. You may change any answer before you submit."));
 
     // Question numbers: lit once answered (never shows right or wrong).
     const nav = el("div", "corps-nav");
@@ -113,6 +116,44 @@ window.SpaceCorps = (function () {
     v.setAttribute("role", "status");
     root.appendChild(v);
     updateSubmit();
+  }
+
+  // The first screen: the candidate's name, typed on the tablet's own keyboard.
+  function renderCandidate(head) {
+    head.appendChild(el("p", null, "Candidate status: UNREGISTERED."));
+    const form = el("form", "corps-typed corps-name");
+    form.setAttribute("autocomplete", "off");
+    const label = el("label", null, "ENTER CANDIDATE NAME:");
+    label.setAttribute("for", "corpsName");
+    const input = el("input");
+    input.id = "corpsName";
+    input.maxLength = 30;
+    input.setAttribute("autocapitalize", "words");
+    input.setAttribute("spellcheck", "false");
+    form.append(label, input);
+    head.appendChild(form);
+    const actions = el("div", "corps-actions");
+    actions.appendChild(button("btn corps-submit", "Begin examination", () => form.requestSubmit ? form.requestSubmit() : begin()));
+    root.appendChild(actions);
+    const v = el("div", "corps-verdict", verdict);
+    v.setAttribute("role", "status");
+    root.appendChild(v);
+    form.addEventListener("submit", (e) => { e.preventDefault(); begin(); });
+    function begin() {
+      const name = input.value.trim().replace(/\s+/g, " ");
+      if (!name) { verdict = "ENTER A NAME TO BEGIN."; Sfx.buzz(); return render(); }
+      if (crewNames.some((n) => norm(n) && norm(n) === norm(name))) {
+        verdict = "CANDIDATE IS ALREADY A REGISTERED CREW MEMBER. EXAMINATION NOT REQUIRED.";
+        Sfx.buzz();
+        return render();
+      }
+      Sfx.clunk();
+      verdict = "";
+      exam.candidate = name; // show it straight away; the shared state catches up
+      current = 0;
+      GameState.setExamCandidate(name).catch(() => { verdict = "TRANSMISSION FAILED. TRY AGAIN."; render(); });
+      render();
+    }
   }
 
   const hasAnswer = (i) => exam.answers["q" + i] != null && exam.answers["q" + i] !== "";
@@ -171,18 +212,20 @@ window.SpaceCorps = (function () {
     mount(container, passed) { root = container; onPass = passed; render(); },
     // Called with the shared state; redraws only when the exam has changed.
     setExam(state) {
-      const next = { answers: Object.assign({}, (state && state.answers) || {}), passed: !!(state && state.passed) };
+      const next = { answers: Object.assign({}, (state && state.answers) || {}), passed: !!(state && state.passed), candidate: (state && state.candidate) || "" };
       const key = JSON.stringify(next);
       if (key === examKey) return;
       examKey = key;
       // Keep anything typed but not yet saved.
-      const input = document.getElementById("corpsTyped");
-      const typing = input && document.activeElement === input ? input.value : null;
+      const input = document.activeElement && root && root.contains(document.activeElement) && document.activeElement.tagName === "INPUT" ? document.activeElement : null;
+      const typing = input ? [input.id, input.value] : null;
       exam = next;
       render();
-      const again = document.getElementById("corpsTyped");
-      if (typing != null && again) { again.value = typing; again.focus(); }
+      const again = typing && document.getElementById(typing[0]);
+      if (again) { again.value = typing[1]; again.focus(); }
     },
+    // The crew's names, so a crew member can't sit the exam.
+    setCrewNames(list) { crewNames = list || []; },
     // Back to the menu (used when the game is reset).
     reset() { page = "menu"; current = 0; verdict = ""; marking = false; lockUntil = 0; render(); }
   };

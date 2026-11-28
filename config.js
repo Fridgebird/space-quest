@@ -274,7 +274,7 @@ window.SPACE_CORPS = {
 //     is right from question to question.
 //     These are placeholders, to be replaced.
 window.EXAM = {
-  passMark: 8,
+  passMark: 10,
   retrySeconds: 30,
   clears: "stowaway",
   questions: [

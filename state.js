@@ -4,7 +4,7 @@
 // State shape: { cleared: { "<alertId>": true, ... }, warped: true, resetAt: <timestamp>,
 //   names: { ship, cargo, science: true, crew: { "<crewId>": { name, photo } } },
 //   unlocked: { log: true }, raised: { "<alertId>": true },
-//   exam: { answers: { q0: 1, q9: "typed answer" }, passed: true } }
+//   exam: { candidate: "name", answers: { q0: 1, q9: 3 }, passed: true } }
 
 window.GameState = (function () {
   // Firebase 8 is built for older browsers too (the tablet's Chrome can't read Firebase 10).
@@ -122,6 +122,20 @@ window.GameState = (function () {
           writeDemo(s);
         } else {
           return ref.child("exam/answers/q" + i).set(value == null ? null : value);
+        }
+      });
+    },
+
+    // The name entered at the start of the exam.
+    setExamCandidate(name) {
+      return init().then(() => {
+        if (isDemo) {
+          const s = readDemo();
+          s.exam = s.exam || {};
+          s.exam.candidate = name || undefined;
+          writeDemo(s);
+        } else {
+          return ref.child("exam/candidate").set(name || null);
         }
       });
     },

@@ -34,8 +34,8 @@ const make = (tag, cls, text) => {
 // Ship and crew names come from Mission Control (state.names); until then the
 // placeholders in config.js are shown.
 let namesShown = null;
-function renderNames(names, enlisted) {
-  const key = JSON.stringify([names || null, !!enlisted]);
+function renderNames(names, enlisted, candidate) {
+  const key = JSON.stringify([names || null, !!enlisted, candidate || ""]);
   if (key === namesShown) return;
   namesShown = key;
   const n = names || {};
@@ -63,7 +63,7 @@ function renderNames(names, enlisted) {
     if (!c.droid && !c.stowaway && ++pod === EMPTY_POD) pod++;
     rec.append(
       make("span", "rk", c.role),
-      make("span", "nm", saved.name || "[Name]"),
+      make("span", "nm", (c.stowaway && candidate) || saved.name || "[Name]"),
       make("span", "dim", "RANK: " + c.rank.toUpperCase()),
       make("span", "dim", "EMPLOYEE NO. " + c.staff),
       make("span", "dim", c.droid ? "STASIS POD: NONE" : "STASIS POD " + (c.stowaway ? EMPTY_POD : pod)),
@@ -570,8 +570,12 @@ GameState.subscribe((state) => {
   const freshRaised = Object.keys(state.raised).filter((id) => state.raised[id] && !raised[id] && !state.cleared[id]);
   cleared = state.cleared;
   raised = state.raised;
-  renderNames(state.names, state.exam.passed);
-  if ($("corpsRoot")) SpaceCorps.setExam(state.exam);
+  renderNames(state.names, state.exam.passed, state.exam.candidate);
+  if ($("corpsRoot")) {
+    const crew = (state.names && state.names.crew) || {};
+    SpaceCorps.setCrewNames(CREW.filter((c) => !c.stowaway && crew[c.id]).map((c) => crew[c.id].name));
+    SpaceCorps.setExam(state.exam);
+  }
   if (!firstLoad && state.unlocked.log && !Cipher.isUnlocked()) Sfx.chime();
   Cipher.setUnlocked(state.unlocked.log);
   if (bioAlert) BioSensors.setCleared(state.cleared[bioAlert.id]);

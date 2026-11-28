@@ -95,7 +95,7 @@ if (key !== ADMIN_KEY) {
       '<button type="button" class="photo"><img alt=""><span>Photo</span></button>' +
       '<div class="who"><div class="rank"></div><input type="text"></div>' +
       '<button type="button" class="unphoto" hidden>Remove photo</button>';
-    row.querySelector(".rank").textContent = c.stowaway ? c.role + " (secret: shown only once they pass the exam)" : c.role;
+    row.querySelector(".rank").textContent = c.stowaway ? c.role + " (secret: shown only once they pass the exam; the name they type at the exam replaces this one)" : c.role;
     const input = row.querySelector("input");
     input.setAttribute("aria-label", c.role + " name");
     input.placeholder = "Name";
@@ -176,7 +176,8 @@ if (key !== ADMIN_KEY) {
     fillNames(state.names);
     examPassed = !!state.exam.passed;
     const ans = state.exam.answers || {};
-    document.getElementById("examInfo").textContent = (examPassed ? "Passed. " : "") + "Answered " + ExamMarking.answered(ans) + "/" + EXAM.questions.length +
+    document.getElementById("examInfo").textContent = (examPassed ? "Passed. " : "") +
+      (state.exam.candidate ? "Candidate: " + state.exam.candidate + ". " : "No candidate yet. ") + "Answered " + ExamMarking.answered(ans) + "/" + EXAM.questions.length +
       ", right " + ExamMarking.score(ans) + "/" + EXAM.questions.length + " (pass mark " + EXAM.passMark + ")";
     document.getElementById("examRow").classList.toggle("done", examPassed);
     document.getElementById("examBtn").classList.toggle("on", examPassed);
