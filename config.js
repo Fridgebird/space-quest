@@ -59,7 +59,7 @@ window.CREW = [
   { id: "comms", role: "Communications Officer", rank: "Lieutenant (junior grade)", staff: "2626-0042" },
   { id: "science", role: "Science Officer", rank: "Ensign", staff: "2626-0973", optional: true },
   { id: "droid", role: "Service Droid", rank: "None (ship's property)", staff: "N/A", droid: true },
-  { id: "stowaway", role: "Ensign (enlisted in flight)", rank: "Ensign", staff: "2626-1225", stowaway: true }
+  { id: "stowaway", role: "Crewman (enlisted in flight)", rank: "Crewman Third Class", staff: "2626-1225", stowaway: true }
 ];
 // The stasis pod nobody on the manifest uses.
 window.EMPTY_POD = 5;
@@ -238,7 +238,7 @@ window.SPACE_CORPS = {
     { title: "Space Corps Directives", lines: [
       "Directive 001: All stowaways must be ejected into space prior to hyperwarp.",
       "Directive 002: Penalties for harbouring stowaways are severe.",
-      "Directive 003: During space travel, the captain may make any civilian an ensign on completion of the Space Corps Entrance Examination.",
+      "Directive 003: During space travel, the captain may enlist any civilian as Crewman Third Class, subject to the candidate passing the Space Corps Entrance Examination.",
       "Directive 147: Crew must not eat the cargo. (Placeholder)",
       "Directive 595: Do not feed the kibbles. (Placeholder)"
     ] },

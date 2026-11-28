@@ -4,6 +4,7 @@
 window.SpaceCorps = (function () {
   const Q = EXAM.questions;
   const LETTERS = "ABCDEFGH";
+  const STOWAWAY_RANK = (CREW.find((c) => c.stowaway) || { rank: "Crewman" }).rank;
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -57,7 +58,7 @@ window.SpaceCorps = (function () {
     root.appendChild(head);
     if (exam.passed) {
       head.append(el("p", "corps-pass", "RESULT: PASS"),
-        el("p", null, "Congratulations, Ensign" + (exam.candidate ? " " + exam.candidate : "") + ". Welcome to the Space Corps. Your details have been added to the crew manifest."),
+        el("p", null, "Congratulations, " + STOWAWAY_RANK + (exam.candidate ? " " + exam.candidate : "") + ". Welcome to the Space Corps. Your details have been added to the crew manifest."),
         el("p", "dos-cmd caret", "C:\\SPACECORP>"));
       return;
     }
