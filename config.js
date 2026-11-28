@@ -267,9 +267,11 @@ window.SPACE_CORPS = {
 //     passMark      How many answers must be right to pass.
 //     retrySeconds  How long they must wait to resubmit after a fail.
 //     clears        The alert that clears on a pass (the stowaway then joins the manifest).
-//     Each question has `q`, then either `options` (multiple choice) and `answer` (the
-//     right option, counting from 0), or `accept` (typed answers that count as right;
-//     capitals, spaces and punctuation don't matter).
+//     The exam marks itself: submitting passes automatically when at least `passMark`
+//     answers are right. (Mission Control's Pass now button is only an override.)
+//     Each question has `q`, `options` (the choices shown, A to D) and `answer` (which
+//     option is right, counting from 0: 0 = A, 1 = B, 2 = C, 3 = D). Mix up which letter
+//     is right from question to question.
 //     These are placeholders, to be replaced.
 window.EXAM = {
   passMark: 8,
@@ -285,6 +287,6 @@ window.EXAM = {
     { q: "A shuttle travels 600 km in 2 hours. What is its average speed?", options: ["120 km/h", "300 km/h", "600 km/h", "1,200 km/h"], answer: 1 },
     { q: "Which gas do plants take in to make their food?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Helium"], answer: 2 },
     { q: "Placeholder poster question: what colour is the warp fuse cover?", options: ["Red", "Yellow and black", "Blue", "Green"], answer: 1 },
-    { q: "What is the Space Corps motto?", accept: ["Placeholder motto"] }
+    { q: "What is the Space Corps motto?", options: ["Placeholder: the real motto from the pre-game exercise", "Placeholder: wrong motto 1", "Placeholder: wrong motto 2", "Placeholder: wrong motto 3"], answer: 0 }
   ]
 };
