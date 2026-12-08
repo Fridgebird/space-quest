@@ -10,7 +10,7 @@ if (key !== ADMIN_KEY) {
     '<details class="names" id="names"><summary>Name the ship &amp; crew</summary><form id="namesForm" autocomplete="off"></form></details>' +
     '<div id="list"></div>' +
     '<div class="row" id="logRow"><div class="info"><div class="t">Ship&#39;s Log</div><div class="r" id="logInfo"></div></div><button class="toggle" id="logBtn"></button></div>' +
-    '<div class="row" id="examRow"><div class="info"><div class="t">Space Corps exam</div><div class="r" id="examInfo"></div></div><button class="toggle" id="examBtn"></button></div>' +
+    '<div class="row" id="examRow"><div class="info"><div class="t">Star Corps exam</div><div class="r" id="examInfo"></div></div><button class="toggle" id="examBtn"></button></div>' +
     '<div class="warp" id="warp"></div>' +
     '<button class="reset" id="reset">Reset game (raise all alerts, standby alerts back on standby, lock the log, wipe the exam, back to log-on)</button>';
 
@@ -35,8 +35,23 @@ if (key !== ADMIN_KEY) {
     const parent = a.raisedBy && ALERTS.find((x) => x.id === a.raisedBy);
     row.querySelector(".r").textContent = !a.standby ? how
       : (parent ? "Raised automatically when \"" + parent.title + "\" is cleared, or raise it now. " : "On standby until you raise it. ") + how;
+    // The pathogen alert: choose who is infected before raising it.
+    if (a.bioscan) {
+      const label = document.createElement("label");
+      label.className = "infected";
+      label.textContent = "Infected: ";
+      const pick = document.createElement("select");
+      pick.id = "infectedPick";
+      label.appendChild(pick);
+      row.querySelector(".info").appendChild(label);
+      pick.addEventListener("change", () => GameState.setInfected(pick.value || null));
+    }
     const btn = row.querySelector(".toggle");
     btn.addEventListener("click", () => {
+      if (a.bioscan && onStandby(a) && !document.getElementById("infectedPick").value) {
+        alert("Choose who is infected first.");
+        return;
+      }
       if (onStandby(a)) {
         if (confirm("Raise \"" + a.title + "\" on the tablet now?")) GameState.setRaised(a.id, true);
         return;
@@ -51,7 +66,7 @@ if (key !== ADMIN_KEY) {
   });
 
   // The Ship's Log: the crew unlock it with the cipher; you can unlock or lock it here.
-  // The Space Corps exam: you see the score; the crew only ever see PASS or FAIL.
+  // The Star Corps exam: you see the score; the crew only ever see PASS or FAIL.
   let examPassed = false;
   document.getElementById("examBtn").addEventListener("click", () => {
     if (examPassed) {
@@ -174,6 +189,20 @@ if (key !== ADMIN_KEY) {
 
   GameState.subscribe((state) => {
     fillNames(state.names);
+    // Fill the infected list from the crew names (the stowaway by the name they gave at the exam).
+    const pick = document.getElementById("infectedPick");
+    if (pick) {
+      const crew = (state.names && state.names.crew) || {};
+      const opts = [["", "Choose…"]].concat(CREW.filter((c) => !c.droid).map((c) => [c.id,
+        ((c.stowaway && state.exam.candidate) || (crew[c.id] && crew[c.id].name) || "(no name)") + " (" + (c.stowaway ? "Stowaway" : c.role) + ")"]));
+      const key = JSON.stringify(opts);
+      if (pick.dataset.key !== key) {
+        pick.dataset.key = key;
+        pick.innerHTML = "";
+        opts.forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; pick.appendChild(o); });
+      }
+      pick.value = state.pathogen.infected || "";
+    }
     examPassed = !!state.exam.passed;
     const ans = state.exam.answers || {};
     document.getElementById("examInfo").textContent = (examPassed ? "Passed. " : "") +

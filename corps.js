@@ -1,7 +1,7 @@
-// Space Corps menu item: a terminal with the Entrance Examination and some screens that are
+// Star Corps menu item: a terminal with the Entrance Examination and some screens that are
 // just there for atmosphere. The exam answers are shared game state (so Mission Control can
 // see them and a refresh keeps them). Marking only ever says PASS or FAIL.
-window.SpaceCorps = (function () {
+window.StarCorps = (function () {
   const Q = EXAM.questions;
   const LETTERS = "ABCDEFGH";
   const STOWAWAY_RANK = (CREW.find((c) => c.stowaway) || { rank: "Crewman" }).rank;
@@ -21,45 +21,45 @@ window.SpaceCorps = (function () {
   let root = null, onPass = null;
   let exam = { answers: {}, passed: false, candidate: "" }, examKey = null, crewNames = [];
   const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  let page = "menu"; // "menu", "exam", or the number of a screen in SPACE_CORPS.screens
+  let page = "menu"; // "menu", "exam", or the number of a screen in STAR_CORPS.screens
   let current = 0, verdict = "", marking = false, lockUntil = 0, lockTimer = null;
 
   function render() {
     if (!root) return;
     root.innerHTML = "";
     if (page === "menu") return renderMenu();
-    root.appendChild(button("key back-btn", "← Space Corps menu", () => { Sfx.click(); page = "menu"; verdict = ""; render(); }));
+    root.appendChild(button("key back-btn", "← Star Corps menu", () => { Sfx.click(); page = "menu"; verdict = ""; render(); }));
     if (page === "exam") return renderExam();
-    const sc = SPACE_CORPS.screens[page];
+    const sc = STAR_CORPS.screens[page];
     const screen = el("div", "crt corps-screen");
-    screen.append(el("p", "dos-cmd", "C:\\SPACECORP> TYPE " + sc.title.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8) + ".TXT"),
+    screen.append(el("p", "dos-cmd", "C:\\STARCORP> TYPE " + sc.title.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 8) + ".TXT"),
       el("p", "corps-title", sc.title.toUpperCase()));
     sc.lines.forEach((t) => screen.appendChild(el("p", null, t)));
-    screen.appendChild(el("p", "dos-cmd caret", "C:\\SPACECORP>"));
+    screen.appendChild(el("p", "dos-cmd caret", "C:\\STARCORP>"));
     root.appendChild(screen);
   }
 
   function renderMenu() {
     const screen = el("div", "crt corps-screen");
-    screen.append(el("p", "dos-cmd", "C:\\SPACECORP> MENU.EXE"), el("p", "corps-title", "SPACE CORPS CENTRAL DATABANK"),
+    screen.append(el("p", "dos-cmd", "C:\\STARCORP> MENU.EXE"), el("p", "corps-title", "STAR CORPS CENTRAL DATABANK"),
       el("p", null, "Select an option:"));
     const list = el("div", "corps-menu");
-    const items = [["Entrance Examination", "exam"]].concat(SPACE_CORPS.screens.map((sc, i) => [sc.title, i]));
+    const items = [["Entrance Examination", "exam"]].concat(STAR_CORPS.screens.map((sc, i) => [sc.title, i]));
     items.forEach(([title, target], i) => {
       list.appendChild(button("corps-item", (i + 1) + ". " + title.toUpperCase(), () => { Sfx.click(); page = target; verdict = ""; render(); }));
     });
-    screen.append(list, el("p", "dos-cmd caret", "C:\\SPACECORP>"));
+    screen.append(list, el("p", "dos-cmd caret", "C:\\STARCORP>"));
     root.appendChild(screen);
   }
 
   function renderExam() {
     const head = el("div", "crt corps-screen");
-    head.append(el("p", "dos-cmd", "C:\\SPACECORP> EXAM.EXE"), el("p", "corps-title", "SPACE CORPS ENTRANCE EXAMINATION"));
+    head.append(el("p", "dos-cmd", "C:\\STARCORP> EXAM.EXE"), el("p", "corps-title", "STAR CORPS ENTRANCE EXAMINATION"));
     root.appendChild(head);
     if (exam.passed) {
       head.append(el("p", "corps-pass", "RESULT: PASS"),
-        el("p", null, "Congratulations, " + STOWAWAY_RANK + (exam.candidate ? " " + exam.candidate : "") + ". Welcome to the Space Corps. Your details have been added to the crew manifest."),
-        el("p", "dos-cmd caret", "C:\\SPACECORP>"));
+        el("p", null, "Congratulations, " + STOWAWAY_RANK + (exam.candidate ? " " + exam.candidate : "") + ". Welcome to the Star Corps. Your details have been added to the crew manifest."),
+        el("p", "dos-cmd caret", "C:\\STARCORP>"));
       return;
     }
     if (!exam.candidate) return renderCandidate(head);
@@ -191,7 +191,7 @@ window.SpaceCorps = (function () {
     }
     Sfx.clunk();
     marking = true;
-    verdict = "YOUR PAPER IS BEING MARKED BY THE SPACE CORPS EXAMINATION BOARD...";
+    verdict = "YOUR PAPER IS BEING MARKED BY THE STAR CORPS EXAMINATION BOARD...";
     render();
     setTimeout(() => {
       marking = false;

@@ -1,4 +1,4 @@
-// Marks the Space Corps Entrance Examination. Used by the tablet (which only ever says PASS
+// Marks the Star Corps Entrance Examination. Used by the tablet (which only ever says PASS
 // or FAIL) and by Mission Control (which shows you the score).
 window.ExamMarking = (function () {
   const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");

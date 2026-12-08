@@ -40,7 +40,7 @@
     <button data-view="crew">Crew Manifest</button>
     <button data-view="ship">About the Ship</button>
     <button data-view="log">Ship's Log</button>
-    <button data-view="corps">Space Corps</button>
+    <button data-view="corps">Star Corps</button>
     <button data-view="alerts">Alerts <span class="badge" id="badge" aria-label="active alerts" hidden></span></button>
   </nav>
   <main class="metal">
@@ -61,7 +61,7 @@
       <div id="logRoot"></div>
     </section>
     <section id="view-corps" hidden>
-      <h2>Space Corps</h2>
+      <h2>Star Corps</h2>
       <div id="corpsRoot"></div>
     </section>
     <section id="view-alerts" hidden>
@@ -91,6 +91,11 @@
       <button class="key back-btn" id="bioBack">← Back to alerts</button>
       <h2>Bio sensor diagnostic</h2>
       <div id="bioRoot"></div>
+    </section>
+    <section id="view-bioscan" hidden>
+      <button class="key back-btn" id="scanBack">← Back to alerts</button>
+      <h2>Medical bio-scan</h2>
+      <div id="scanRoot"></div>
     </section>
     <section id="view-checklist" hidden>
       <button class="key back-btn" id="checklistBack">← Back to alerts</button>
@@ -123,7 +128,7 @@
       document.body.appendChild(msg);
     };
     document.body.appendChild(s);
-  })(["config.js", "state.js", "sounds.js", "widgets.js", "portraits.js", "glyphs.js", "cipher.js", "biosensors.js", "exam-marking.js", "corps.js", "checklist.js", "game.js"]);
+  })(["config.js", "state.js", "sounds.js", "widgets.js", "portraits.js", "glyphs.js", "cipher.js", "biosensors.js", "bioscan.js", "exam-marking.js", "corps.js", "checklist.js", "game.js"]);
 </script>
 </body>
 </html>

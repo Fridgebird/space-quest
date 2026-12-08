@@ -45,7 +45,7 @@ window.SHIP = {
 //    Mission Control on the day. `rank` is shown on the personnel file.
 //    `optional: true` posts only appear when you tick "Playing today" in Mission Control.
 //    `droid: true` is the ship's own droid: it has no stasis pod.
-//    `stowaway: true` is the stowaway: only listed once they pass the Space Corps exam,
+//    `stowaway: true` is the stowaway: only listed once they pass the Star Corps exam,
 //    and then in the stasis pod nobody else used. The stowaway is otherwise never
 //    listed, and stasis pod 5 is skipped, as a clue that someone else used it.
 //    Don't change an `id` once names have been entered.
@@ -101,6 +101,8 @@ window.ENDING = {
 //                  controls (see checklist-design.md), and the crew clear it there.
 //    biosensors    OPTIONAL. If true, the monitor has a button to the bio sensors
 //                  diagnostic (see BIO_SENSORS below), and the crew clear it there.
+//    bioscan       OPTIONAL. If true, the monitor has a button to the medical bio-scan
+//                  (see BIOSCAN below). You choose the infected crew member and clear it.
 //    If none of these is set, only you can clear the alert, from Mission Control.
 //
 //    Alerts can also start on standby: an unlit light that doesn't count against the warp
@@ -158,6 +160,14 @@ window.ALERTS = [
     clearedText: "Stowaway situation resolved."
   },
   {
+    id: "pathogen", title: "Pathogen detected", standbyTitle: "Pathogen monitor", clearedTitle: "Pathogen monitor",
+    standby: true, bioscan: true,
+    standbyText: ["Air conditioning filters clear. No pathogens detected."],
+    instructions: ["Andromeda strain detected in the air conditioning system. One crew member is infected.",
+      "Medical officer: use the bio-scan to identify the infected crew member, isolate them in sick bay and administer the antidote."],
+    clearedText: "Andromeda strain eradicated. Patient recovering."
+  },
+  {
     id: "infestation", title: "Infestation detected", standbyTitle: "Biohazard monitor", clearedTitle: "Biohazard monitor",
     standby: true,
     standbyText: ["No biohazards detected."],
@@ -186,6 +196,8 @@ window.SYSTEMS = [
   { alert: "stowaway" },
   { id: "galley", title: "Galley food dispenser", text: ["Placeholder: food dispenser nominal. Menu: curry, curry or curry."] },
   { alert: "infestation" },
+  { alert: "pathogen" },
+  { id: "coffee", title: "Coffee machine", text: ["Placeholder: coffee machine nominal. Coffee quality: questionable."] },
   { id: "airlocks", title: "Airlock seals", text: ["Placeholder: all airlock seals holding."] },
   { id: "hot-water", title: "Hot water", text: ["Placeholder: hot water available. Showers limited to 3 minutes."] }
 ];
@@ -231,14 +243,14 @@ window.BIO_SENSORS = {
   foundText: "WARNING: 1 UNREGISTERED HUMANOID LIFE-FORM DETECTED ON CREW DECK. SEE ALERTS."
 };
 
-// 12) Space Corps menu item: a terminal with the Entrance Examination and some screens
+// 12) Star Corps menu item: a terminal with the Entrance Examination and some screens
 //     that are just there for atmosphere. Each screen has a `title` and `lines` (paragraphs).
-window.SPACE_CORPS = {
+window.STAR_CORPS = {
   screens: [
-    { title: "Space Corps Directives", lines: [
+    { title: "Star Corps Directives", lines: [
       "Directive 001: All stowaways must be ejected into space prior to hyperwarp.",
       "Directive 002: Penalties for harbouring stowaways are severe.",
-      "Directive 003: During space travel, the captain may enlist any civilian as Crewman Third Class, subject to the candidate passing the Space Corps Entrance Examination.",
+      "Directive 003: During space travel, the captain may enlist any civilian as Crewman Third Class, subject to the candidate passing the Star Corps Entrance Examination.",
       "Directive 147: Crew must not eat the cargo. (Placeholder)",
       "Directive 595: Do not feed the kibbles. (Placeholder)"
     ] },
@@ -262,7 +274,7 @@ window.SPACE_CORPS = {
   ]
 };
 
-// 13) Space Corps Entrance Examination. The crew can change any answer at any time; marking
+// 13) Star Corps Entrance Examination. The crew can change any answer at any time; marking
 //     only ever says PASS or FAIL, never the score or which answers are wrong.
 //     passMark      How many answers must be right to pass.
 //     retrySeconds  How long they must wait to resubmit after a fail.
@@ -282,11 +294,34 @@ window.EXAM = {
     { q: "This ship's cargo hold is three quarters full. Using the ship's maximum load, how many tonnes of cargo are on board?", options: ["12,000 t", "32,000 t", "36,000 t", "40,000 t"], answer: 2 },
     { q: "How many chambers does the human heart have?", options: ["2", "3", "4", "6"], answer: 2 },
     { q: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], answer: 1 },
-    { q: "According to Space Corps regulations, when must stowaways be ejected into space?", options: ["On sight", "After a fair trial", "Prior to hyperwarp", "Never"], answer: 2 },
+    { q: "According to Star Corps regulations, when must stowaways be ejected into space?", options: ["On sight", "After a fair trial", "Prior to hyperwarp", "Never"], answer: 2 },
     { q: "Roughly how much would a 60 kg crew member weigh on the Moon?", options: ["The same", "About half", "About a sixth", "Nothing at all"], answer: 2 },
     { q: "A shuttle travels 600 km in 2 hours. What is its average speed?", options: ["120 km/h", "300 km/h", "600 km/h", "1,200 km/h"], answer: 1 },
     { q: "Which gas do plants take in to make their food?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Helium"], answer: 2 },
     { q: "Placeholder poster question: what colour is the warp fuse cover?", options: ["Red", "Yellow and black", "Blue", "Green"], answer: 1 },
-    { q: "What is the Space Corps motto?", options: ["Placeholder: the real motto from the pre-game exercise", "Placeholder: wrong motto 1", "Placeholder: wrong motto 2", "Placeholder: wrong motto 3"], answer: 0 }
+    { q: "What is the Star Corps motto?", options: ["Placeholder: the real motto from the pre-game exercise", "Placeholder: wrong motto 1", "Placeholder: wrong motto 2", "Placeholder: wrong motto 3"], answer: 0 }
   ]
+};
+
+// 14) Medical bio-scan, for the pathogen alert. The medical officer taps a crew member to
+//     scan them. The one you choose in Mission Control shows a fever and the Andromeda
+//     strain; everyone else gets a clean bill of health plus one of these `findings`
+//     (each person always gets the same one).
+window.BIOSCAN = {
+  findings: [
+    "Mince pie levels: dangerously high.",
+    "Tinsel fragments detected in left ear.",
+    "Mild space-sickness. Avoid the curry.",
+    "Vitamin D: deficient (no sunlight for 3 years).",
+    "Chronic sock loss.",
+    "Sarcasm gland: enlarged.",
+    "Traces of curry in bloodstream.",
+    "Severe allergy to hard work.",
+    "Heart rate rises sharply near chocolate.",
+    "Stasis lag. Will be grumpy until Tuesday.",
+    "Snores at 94 decibels.",
+    "Brain activity: present (just)."
+  ],
+  droid: "No biological life signs. Subject is a service droid. Dust levels: high. Guilt levels: unusually high.",
+  stranger: "Subject not found in the crew database."
 };

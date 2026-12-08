@@ -4,7 +4,8 @@
 // State shape: { cleared: { "<alertId>": true, ... }, warped: true, resetAt: <timestamp>,
 //   names: { ship, cargo, science: true, crew: { "<crewId>": { name, photo } } },
 //   unlocked: { log: true }, raised: { "<alertId>": true },
-//   exam: { candidate: "name", answers: { q0: 1, q9: 3 }, passed: true } }
+//   exam: { candidate: "name", answers: { q0: 1, q9: 3 }, passed: true },
+//   pathogen: { infected: "<crewId>" } }
 
 window.GameState = (function () {
   // Firebase 8 is built for older browsers too (the tablet's Chrome can't read Firebase 10).
@@ -54,7 +55,7 @@ window.GameState = (function () {
     // Calls cb(state) now and on every change. Optional onConn(bool) reports connection status.
     subscribe(cb, onConn) {
       return init().then(() => {
-        const normalise = (s) => Object.assign({ cleared: {}, warped: false, resetAt: null, names: null, unlocked: {}, raised: {}, exam: {} }, s);
+        const normalise = (s) => Object.assign({ cleared: {}, warped: false, resetAt: null, names: null, unlocked: {}, raised: {}, exam: {}, pathogen: {} }, s);
         if (isDemo) {
           const fire = () => cb(normalise(readDemo()));
           window.addEventListener("storage", (e) => { if (e.key === demoKey) fire(); });
@@ -153,6 +154,19 @@ window.GameState = (function () {
       });
     },
 
+    // Which crew member has the pathogen (a crew id from CREW, or null).
+    setInfected(id) {
+      return init().then(() => {
+        if (isDemo) {
+          const s = readDemo();
+          s.pathogen = id ? { infected: id } : {};
+          writeDemo(s);
+        } else {
+          return ref.child("pathogen/infected").set(id || null);
+        }
+      });
+    },
+
     setWarped() {
       return init().then(() => {
         if (isDemo) {
@@ -184,7 +198,7 @@ window.GameState = (function () {
       const resetAt = Date.now();
       return init().then(() => {
         if (isDemo) return writeDemo({ resetAt, names: readDemo().names || null });
-        return ref.update({ cleared: null, warped: null, unlocked: null, raised: null, exam: null, resetAt });
+        return ref.update({ cleared: null, warped: null, unlocked: null, raised: null, exam: null, pathogen: null, resetAt });
       });
     }
   };

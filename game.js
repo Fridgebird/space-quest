@@ -45,7 +45,7 @@ function renderNames(names, enlisted, candidate) {
   $("headerShip").textContent = shortName;
 
   // Crew Manifest: a personnel file for each rank. Optional ranks only appear when
-  // ticked as playing; the stowaway only once they've passed the Space Corps exam.
+  // ticked as playing; the stowaway only once they've passed the Star Corps exam.
   const files = $("crewFiles");
   files.innerHTML = "";
   const listed = CREW.filter((c) => (!c.optional || n.science) && (!c.stowaway || enlisted));
@@ -168,10 +168,10 @@ function typeOut(texts, paras, actions) {
 const navButtons = document.querySelectorAll("nav button");
 navButtons.forEach((b) => b.addEventListener("click", () => { Sfx.click(); showView(b.dataset.view); }));
 function showView(view) {
-  const navView = view === "checklist" || view === "biosensors" ? "alerts" : view;
+  const navView = view === "checklist" || view === "biosensors" || view === "bioscan" ? "alerts" : view;
   navButtons.forEach((b) => b.classList.toggle("active", b.dataset.view === navView));
   // A screen can be missing for a few minutes after an update, while the browser still has the old page.
-  ["messages", "crew", "ship", "log", "corps", "alerts", "checklist", "biosensors"].forEach((v) => { if ($("view-" + v)) $("view-" + v).hidden = v !== view; });
+  ["messages", "crew", "ship", "log", "corps", "alerts", "checklist", "biosensors", "bioscan"].forEach((v) => { if ($("view-" + v)) $("view-" + v).hidden = v !== view; });
   document.body.classList.toggle("wide-view", view === "checklist" || view === "biosensors");
   if (view === "biosensors") BioSensors.fit();
   window.scrollTo(0, 0);
@@ -258,8 +258,9 @@ function renderDiag(fresh) {
   const key = JSON.stringify(lines);
   if (fresh || key !== diagShown) showLines(lines, diagShown !== null && !reducedMotion);
   diagShown = key;
-  $("openControls").hidden = !(a && (a.checklist || a.biosensors) && !isCleared);
-  if (a) $("openControls").textContent = a.biosensors ? "Run diagnostic" : "Open warp core controls";
+  // The bio-scan stays available after the cure, so they can check the patient.
+  $("openControls").hidden = !(a && ((a.checklist || a.biosensors) && !isCleared || a.bioscan && !onStandby(a)));
+  if (a) $("openControls").textContent = a.bioscan ? "Run bio-scan" : a.biosensors ? "Run diagnostic" : "Open warp core controls";
   $("codeForm").hidden = !(a && a.code && !isCleared);
   renderWiring(a, isCleared);
 }
@@ -292,7 +293,15 @@ if (checklistAlert) {
     });
   });
 }
-$("openControls").addEventListener("click", () => { Sfx.click(); showView(openAlert && openAlert.biosensors ? "biosensors" : "checklist"); });
+$("openControls").addEventListener("click", () => {
+  Sfx.click();
+  showView(!openAlert ? "checklist" : openAlert.bioscan ? "bioscan" : openAlert.biosensors ? "biosensors" : "checklist");
+});
+
+// The medical bio-scan, for the pathogen alert.
+const scanAlert = $("scanRoot") ? ALERTS.find((a) => a.bioscan) : null;
+if (scanAlert) BioScan.mount($("scanRoot"));
+if ($("scanBack")) $("scanBack").addEventListener("click", () => showView("alerts"));
 
 // The bio sensors diagnostic has its own screen: a stereogram core dump and a command line.
 const bioAlert = $("bioRoot") ? ALERTS.find((a) => a.biosensors) : null;
@@ -306,10 +315,10 @@ if (bioAlert) {
 if ($("bioBack")) $("bioBack").addEventListener("click", () => showView("alerts"));
 $("checklistBack").addEventListener("click", () => showView("alerts"));
 
-// Space Corps terminal. Passing the exam clears the stowaway alert, and the stowaway joins
+// Star Corps terminal. Passing the exam clears the stowaway alert, and the stowaway joins
 // the crew manifest.
 if ($("corpsRoot")) {
-  SpaceCorps.mount($("corpsRoot"), () => {
+  StarCorps.mount($("corpsRoot"), () => {
     GameState.setExamPassed(true)
       .then(() => EXAM.clears && GameState.setCleared(EXAM.clears, true))
       .catch(() => { $("status").textContent = "⚠ Could not reach the database"; });
@@ -573,13 +582,23 @@ GameState.subscribe((state) => {
   renderNames(state.names, state.exam.passed, state.exam.candidate);
   if ($("corpsRoot")) {
     const crew = (state.names && state.names.crew) || {};
-    SpaceCorps.setCrewNames(CREW.filter((c) => !c.stowaway && crew[c.id]).map((c) => crew[c.id].name));
-    SpaceCorps.setExam(state.exam);
+    StarCorps.setCrewNames(CREW.filter((c) => !c.stowaway && crew[c.id]).map((c) => crew[c.id].name));
+    StarCorps.setExam(state.exam);
   }
   if (!firstLoad && state.unlocked.log && !Cipher.isUnlocked()) Sfx.chime();
   Cipher.setUnlocked(state.unlocked.log);
   if (bioAlert) BioSensors.setCleared(state.cleared[bioAlert.id]);
   if (bioAlert) BioSensors.setFound(ALERTS.some((a) => a.raisedBy === bioAlert.id && (raised[a.id] || cleared[a.id])));
+  if (scanAlert) {
+    const crew = (state.names && state.names.crew) || {}, names = {};
+    Object.keys(crew).forEach((id) => { if (crew[id] && crew[id].name) names[id] = crew[id].name; });
+    const stowAlert = ALERTS.find((a) => a.id === EXAM.clears);
+    BioScan.setState({
+      crew: names, science: !!(state.names && state.names.science), enlisted: !!state.exam.passed, candidate: state.exam.candidate || "",
+      stowawayFound: !!(stowAlert && (raised[stowAlert.id] || cleared[stowAlert.id])),
+      infected: state.pathogen.infected || null, active: isActive(scanAlert), cured: !!cleared[scanAlert.id]
+    });
+  }
   render(firstLoad ? [] : fresh, firstLoad ? [] : freshRaised);
   renderDiag(false);
   if (!firstLoad && fresh.length) Sfx.chime();
@@ -592,7 +611,8 @@ GameState.subscribe((state) => {
     store.set(RESET_KEY, resetAt);
     store.remove(LOGGED_ON_KEY);
     Checklist.reset();
-    if ($("corpsRoot")) SpaceCorps.reset();
+    if ($("corpsRoot")) StarCorps.reset();
+    if (scanAlert) BioScan.reset();
     showLogon();
   }
 
