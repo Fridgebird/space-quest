@@ -322,6 +322,6 @@ window.BIOSCAN = {
     "Snores at 94 decibels.",
     "Brain activity: present (just)."
   ],
-  droid: "No biological life signs. Subject is a service droid. Dust levels: high. Guilt levels: unusually high.",
+  droid: "No biological life signs.",
   stranger: "Subject not found in the crew database."
 };

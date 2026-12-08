@@ -428,20 +428,18 @@ $("codeForm").addEventListener("submit", (e) => {
   }
 });
 
-function render(newlyCleared, newlyRaised) {
+function render(newlyCleared) {
   let active = 0;
   lightEls.forEach((els, item) => {
     const bad = isActive(item);
     if (bad) active++;
+    // Start each newly lit alert part-way through the flash, so they all flash together.
+    if (bad && !els.light.classList.contains("bad")) els.light.style.animationDelay = -(Date.now() % 1200) + "ms";
     els.light.classList.toggle("bad", bad);
     els.light.classList.toggle("ok", !bad && !onStandby(item));
     if (els.light.textContent !== titleOf(item)) els.light.textContent = titleOf(item);
     if (isAlert(item) && newlyCleared.includes(item.id)) {
       els.light.classList.remove("just"); void els.light.offsetWidth; els.light.classList.add("just");
-    }
-    // A newly raised alert flashes for a few seconds, then stays lit.
-    if (isAlert(item) && newlyRaised.includes(item.id)) {
-      els.light.classList.remove("raised-now"); void els.light.offsetWidth; els.light.classList.add("raised-now");
     }
   });
   $("badge").textContent = active;
@@ -599,7 +597,7 @@ GameState.subscribe((state) => {
       infected: state.pathogen.infected || null, active: isActive(scanAlert), cured: !!cleared[scanAlert.id]
     });
   }
-  render(firstLoad ? [] : fresh, firstLoad ? [] : freshRaised);
+  render(firstLoad ? [] : fresh);
   renderDiag(false);
   if (!firstLoad && fresh.length) Sfx.chime();
   if (!firstLoad && freshRaised.length) Sfx.alarm();
