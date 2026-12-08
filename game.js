@@ -223,6 +223,8 @@ boardItems.forEach((item) => {
 
 function selectItem(item) {
   selected = item;
+  // Pressing the button beside a klaxon alert silences it.
+  if (item && item.klaxon) { store.set(ACK_KEY + item.id, "1"); updateKlaxon(); }
   openAlert = item && isAlert(item) ? item : null;
   lightEls.forEach((els, it) => els.row.classList.toggle("sel", it === item));
   $("codeError").textContent = "";
@@ -459,6 +461,21 @@ $("warpBtn").addEventListener("click", () => {
 // A standby alert with `raisedBy` is raised a few seconds after that other alert is cleared
 // (the stowaway turns up once the bio sensors have scanned the ship).
 const raiseTimers = {};
+
+// Alerts with `klaxon: true` sound the alarm every few seconds until someone presses the button
+// beside their light. This tablet remembers that until the alert goes back on standby (Reset).
+const ACK_KEY = "quest-acked:" + GAME_ID + ":";
+let klaxonTimer = null;
+const klaxonDue = () => ALERTS.some((a) => a.klaxon && isActive(a) && !store.get(ACK_KEY + a.id));
+function updateKlaxon() {
+  ALERTS.forEach((a) => { if (a.klaxon && onStandby(a)) store.remove(ACK_KEY + a.id); });
+  const due = klaxonDue();
+  if (due && !klaxonTimer) {
+    Sfx.alarm();
+    klaxonTimer = setInterval(() => { if (klaxonDue()) Sfx.alarm(); }, 3000);
+  }
+  if (!due && klaxonTimer) { clearInterval(klaxonTimer); klaxonTimer = null; }
+}
 function autoRaise() {
   ALERTS.forEach((a) => {
     const due = a.raisedBy && cleared[a.raisedBy] && onStandby(a);
@@ -600,7 +617,8 @@ GameState.subscribe((state) => {
   render(firstLoad ? [] : fresh);
   renderDiag(false);
   if (!firstLoad && fresh.length) Sfx.chime();
-  if (!firstLoad && freshRaised.length) Sfx.alarm();
+  if (!firstLoad && freshRaised.length && !klaxonDue()) Sfx.alarm();
+  updateKlaxon();
   autoRaise();
 
   // Mission Control pressed Reset: go back to the log-on screen.

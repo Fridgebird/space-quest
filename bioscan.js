@@ -50,7 +50,7 @@ window.BioScan = (function () {
         ["HEART RATE", Math.round(112 + hash(c.id, "h") * 16) + " BPM (RAISED)"],
         ["ANDROMEDA STRAIN", "*** DETECTED ***"],
         ["FINDINGS", finding],
-        ["RECOMMENDATION", "Isolate in sick bay immediately and administer the antidote. Contact Star Base Alpha for the antidote protocol."]);
+        ["RECOMMENDATION", "Isolate in sick bay immediately and administer the antidote. Consult the Star Corps medical handbook for further instructions."]);
       return { rows, bad: true };
     }
     rows.push(["CORE TEMPERATURE", (36.4 + hash(c.id, "t") * .7).toFixed(1) + "°C (NORMAL)"],

@@ -112,6 +112,8 @@ window.ENDING = {
 //    standbyText   What the monitor shows while it's on standby.
 //    raisedBy      OPTIONAL. The id of another alert: this one is raised automatically a few
 //                  seconds after that one is cleared. Otherwise you raise it from Mission Control.
+//    klaxon        OPTIONAL. If true, the alarm keeps sounding every few seconds once it's
+//                  raised, until someone presses the button beside its light.
 window.ALERTS = [
   {
     id: "warp-core", title: "Warp core offline", clearedTitle: "Warp core online",
@@ -161,7 +163,7 @@ window.ALERTS = [
   },
   {
     id: "pathogen", title: "Pathogen detected", standbyTitle: "Pathogen monitor", clearedTitle: "Pathogen monitor",
-    standby: true, bioscan: true,
+    standby: true, bioscan: true, klaxon: true,
     standbyText: ["Air conditioning filters clear. No pathogens detected."],
     instructions: ["Andromeda strain detected in the air conditioning system. One crew member is infected.",
       "Medical officer: use the bio-scan to identify the infected crew member, isolate them in sick bay and administer the antidote."],
