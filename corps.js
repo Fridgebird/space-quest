@@ -4,7 +4,7 @@
 window.StarCorps = (function () {
   const Q = EXAM.questions;
   const LETTERS = "ABCDEFGH";
-  const STOWAWAY_RANK = (CREW.find((c) => c.stowaway) || { rank: "Crewman" }).rank;
+  const STOWAWAY_RANK = (CREW.find((c) => c.stowaway) || { rank: "Ensign" }).rank;
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;

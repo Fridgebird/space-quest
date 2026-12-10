@@ -59,7 +59,7 @@ window.CREW = [
   { id: "comms", role: "Communications Officer", rank: "Lieutenant (junior grade)", staff: "2626-0042" },
   { id: "science", role: "Science Officer", rank: "Ensign", staff: "2626-0973", optional: true },
   { id: "droid", role: "Service Droid", rank: "None (ship's property)", staff: "N/A", droid: true },
-  { id: "stowaway", role: "Crewman (enlisted in flight)", rank: "Crewman Third Class", staff: "2626-1225", stowaway: true }
+  { id: "stowaway", role: "Ensign (temporary, enlisted in flight)", rank: "Ensign", staff: "2626-1225", stowaway: true }
 ];
 // The stasis pod nobody on the manifest uses.
 window.EMPTY_POD = 5;
@@ -249,12 +249,23 @@ window.BIO_SENSORS = {
 //     that are just there for atmosphere. Each screen has a `title` and `lines` (paragraphs).
 window.STAR_CORPS = {
   screens: [
+    // Keep in step with directives.html, the printed poster.
     { title: "Star Corps Directives", lines: [
-      "Directive 001: All stowaways must be ejected into space prior to hyperwarp.",
-      "Directive 002: Penalties for harbouring stowaways are severe.",
-      "Directive 003: During space travel, the captain may enlist any civilian as Crewman Third Class, subject to the candidate passing the Star Corps Entrance Examination.",
-      "Directive 147: Crew must not eat the cargo. (Placeholder)",
-      "Directive 595: Do not feed the kibbles. (Placeholder)"
+      "Directive 34: No crew member may operate the food dispenser while wearing oven gloves.",
+      "Directive 101: No running in the corridors.",
+      "Directive 147: Crew must not eat the cargo.",
+      "Directive 303: All crew must be able to recite the Star Corps motto on request.",
+      "Directive 1066: Any stowaway discovered aboard while the crew is out of hyperwarp stasis shall be ejected through the nearest airlock without delay.",
+      "Directive 2112: The ship's droid may not be ordered to clean anything that is still moving.",
+      "Directive 2770: Objects floating in zero gravity remain the property of their owner.",
+      "Directive 4471: On first contact with an alien species, crew are to offer a biscuit and avoid mentioning Earth television.",
+      "Directive 5001: A crew member who has not been told about a directive is still bound by it.",
+      "Directive 7734: Sock odour in the Crew Quarters is classed as a Grade 2 biohazard.",
+      "Directive 8810: In a crisis, the Captain is authorised to enlist any person not on the crew manifest to the temporary rank of Ensign, on completion of the Star Corps Entrance Examination.",
+      "Directive 9120: Airlocks are not to be used as a shortcut.",
+      "Directive 12950: The Officers' Mess is for officers only. Ensigns may enter on Tuesdays.",
+      "Directive 19451: The ship must not enter hyperwarp while any crew member is in the shower.",
+      "Directive 66013: The Captain's chair is reserved for the Captain. Sitting in it \"just to see what it feels like\" is a disciplinary offence."
     ] },
     { title: "Galley Menu", lines: [
       "MONDAY: Curry. TUESDAY: Curry. WEDNESDAY: Leftover curry.",
