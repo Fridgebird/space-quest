@@ -87,6 +87,7 @@ window.BioSensors = (function () {
     screen.appendChild(el("p", null, "Core dump follows:"));
     dump = el("pre", "bio-dump", dumpRows().join("\n"));
     screen.appendChild(dump);
+    screen.appendChild(el("p", "bio-await", "Awaiting instructions"));
 
     // The command line: tap words to build it.
     const line = el("div", "crt bio-line");
