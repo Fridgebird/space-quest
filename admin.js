@@ -98,25 +98,19 @@ if (key !== ADMIN_KEY) {
   };
   const shipInput = field("Ship name", "nShip");
   const cargoInput = field("Cargo", "nCargo");
-  const picker = Object.assign(document.createElement("input"), { type: "file", accept: "image/*", hidden: true });
-  form.appendChild(picker);
-  let pickingFor = null, dirty = false, filled = false;
+  let dirty = false, filled = false;
   const markDirty = () => { dirty = true; saved.textContent = "Not sent yet"; saved.className = "saved pending"; };
 
-  const crewRows = CREW.map((c, i) => {
+  const crewRows = CREW.map((c) => {
     const row = document.createElement("div");
     row.className = "crew";
     row.innerHTML =
-      '<button type="button" class="photo"><img alt=""><span>Photo</span></button>' +
-      '<div class="who"><div class="rank"></div><input type="text"></div>' +
-      '<button type="button" class="unphoto" hidden>Remove photo</button>';
+      '<div class="who"><div class="rank"></div><input type="text"></div>';
     row.querySelector(".rank").textContent = c.stowaway ? c.role + " (secret: shown only once they pass the exam; the name they type at the exam replaces this one)" : c.role;
     const input = row.querySelector("input");
     input.setAttribute("aria-label", c.role + " name");
     input.placeholder = "Name";
-    const img = row.querySelector("img");
-    const unphoto = row.querySelector(".unphoto");
-    const r = { c, row, input, img, unphoto, photo: null, playing: null };
+    const r = { c, row, input, playing: null };
     if (c.optional) {
       const lab = document.createElement("label");
       lab.className = "playing";
@@ -125,27 +119,16 @@ if (key !== ADMIN_KEY) {
       r.playing.addEventListener("change", () => { refreshRow(r); markDirty(); });
       row.querySelector(".rank").appendChild(lab);
     }
-    row.querySelector(".photo").addEventListener("click", () => { pickingFor = r; picker.value = ""; picker.click(); });
-    unphoto.addEventListener("click", () => { r.photo = null; refreshRow(r); markDirty(); });
     input.addEventListener("input", markDirty);
     form.appendChild(row);
     return r;
   });
   function refreshRow(r) {
-    const i = CREW.indexOf(r.c);
-    r.img.src = r.photo || Portraits.silhouette(i, r.c.droid);
-    r.unphoto.hidden = !r.photo;
     const on = !r.playing || r.playing.checked;
     r.row.classList.toggle("off", !on);
     r.input.disabled = !on;
   }
   crewRows.forEach(refreshRow);
-  picker.addEventListener("change", () => {
-    const f = picker.files && picker.files[0];
-    if (!f || !pickingFor) return;
-    const r = pickingFor;
-    Portraits.fromFile(f).then((url) => { r.photo = url; refreshRow(r); markDirty(); }).catch((e) => alert(e.message));
-  });
   shipInput.addEventListener("input", markDirty);
   cargoInput.addEventListener("input", markDirty);
 
@@ -155,7 +138,7 @@ if (key !== ADMIN_KEY) {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const crew = {};
-    crewRows.forEach((r) => { crew[r.c.id] = { name: r.input.value.trim(), photo: r.photo || null }; });
+    crewRows.forEach((r) => { crew[r.c.id] = { name: r.input.value.trim() }; });
     const science = crewRows.find((r) => r.playing);
     const names = { ship: shipInput.value.trim(), cargo: cargoInput.value.trim(), crew, science: science ? science.playing.checked : false };
     saved.textContent = "Sending…"; saved.className = "saved pending";
@@ -174,7 +157,6 @@ if (key !== ADMIN_KEY) {
     crewRows.forEach((r) => {
       const saved = (n.crew && n.crew[r.c.id]) || {};
       r.input.value = saved.name || "";
-      r.photo = saved.photo || null;
       if (r.playing) r.playing.checked = !!n.science;
       refreshRow(r);
     });
@@ -184,7 +166,7 @@ if (key !== ADMIN_KEY) {
   }
 
   document.getElementById("reset").addEventListener("click", () => {
-    if (confirm("Reset the whole game, lock the Ship's Log, wipe the exam and send the tablet back to the log-on screen? (Names and photos are kept.)")) GameState.reset();
+    if (confirm("Reset the whole game, lock the Ship's Log, wipe the exam and send the tablet back to the log-on screen? (Names are kept.)")) GameState.reset();
   });
 
   GameState.subscribe((state) => {

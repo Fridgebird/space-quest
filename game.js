@@ -44,32 +44,33 @@ function renderNames(names, enlisted, candidate) {
   $("logonShip").textContent = shortName;
   $("headerShip").textContent = shortName;
 
-  // Crew Manifest: a personnel file for each rank. Optional ranks only appear when
-  // ticked as playing; the stowaway only once they've passed the Star Corps exam.
+  // Crew Manifest: a personnel file for each rank, listed alphabetically by name.
+  // Optional ranks only appear when ticked as playing; the stowaway only once they've
+  // passed the Star Corps exam.
   const files = $("crewFiles");
   files.innerHTML = "";
   const listed = CREW.filter((c) => (!c.optional || n.science) && (!c.stowaway || enlisted));
+  // Crew take the pods in CREW order, skipping the one the stowaway used. The droid has none.
   let pod = 0;
-  listed.forEach((c) => {
-    const saved = (n.crew && n.crew[c.id]) || {};
-    const file = make("article", "file" + (c.droid ? " droid" : ""));
-    const photo = make("div", "photo");
-    const img = make("img");
-    img.alt = "";
-    img.src = saved.photo || Portraits.silhouette(CREW.indexOf(c), c.droid);
-    photo.appendChild(img);
-    const rec = make("div", "rec");
-    // Crew take the pods in order, skipping the one the stowaway used. The droid has none.
+  const entries = listed.map((c) => {
     if (!c.droid && !c.stowaway && ++pod === EMPTY_POD) pod++;
+    const saved = (n.crew && n.crew[c.id]) || {};
+    return { c, name: (c.stowaway && candidate) || saved.name || "", pod: c.stowaway ? EMPTY_POD : pod };
+  });
+  // Unnamed posts go last, in CREW order.
+  entries.sort((a, b) => (!a.name - !b.name) || a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+  entries.forEach(({ c, name, pod }) => {
+    const file = make("article", "file" + (c.droid ? " droid" : ""));
+    const rec = make("div", "rec");
     rec.append(
       make("span", "rk", c.role),
-      make("span", "nm", (c.stowaway && candidate) || saved.name || "[Name]"),
+      make("span", "nm", name || "[Name]"),
       make("span", "dim", "RANK: " + c.rank.toUpperCase()),
       make("span", "dim", "EMPLOYEE NO. " + c.staff),
-      make("span", "dim", c.droid ? "STASIS POD: NONE" : "STASIS POD " + (c.stowaway ? EMPTY_POD : pod)),
+      make("span", "dim", c.droid ? "STASIS POD: NONE" : "STASIS POD " + pod),
       make("span", "ok", c.droid ? "STATUS: ACTIVE" : c.stowaway ? "STATUS: ENLISTED" : "STATUS: REVIVED")
     );
-    file.append(photo, rec);
+    file.append(rec);
     files.appendChild(file);
   });
 

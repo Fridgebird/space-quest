@@ -41,8 +41,8 @@ window.SHIP = {
   plateNote: "Max load 48,000 t · DO NOT EXCEED (again)"
 };
 
-// 5) Crew Manifest screen: one entry per post. Names and photos are added from
-//    Mission Control on the day. `rank` is shown on the personnel file.
+// 5) Crew Manifest screen: one entry per post. Names are added from Mission
+//    Control on the day; the manifest lists the crew alphabetically by name. `rank` is shown on the personnel file.
 //    `optional: true` posts only appear when you tick "Playing today" in Mission Control.
 //    `droid: true` is the ship's own droid: it has no stasis pod.
 //    `stowaway: true` is the stowaway: only listed once they pass the Star Corps exam,
