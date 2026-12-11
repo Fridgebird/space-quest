@@ -266,8 +266,13 @@ window.STAR_CORPS = {
       "Directive 66013: The Captain's chair is reserved for the Captain. Sitting in it \"just to see what it feels like\" is a disciplinary offence."
     ] },
     { title: "Galley Menu", lines: [
-      "MONDAY: Curry. TUESDAY: Curry. WEDNESDAY: Leftover curry.",
-      "THURSDAY: Chef's surprise (curry). FRIDAY: Fish-shaped protein bar.",
+      "MONDAY: Curry.",
+      "TUESDAY: Curry.",
+      "WEDNESDAY: Leftover curry.",
+      "THURSDAY: Chef's surprise (curry).",
+      "FRIDAY: Fish-shaped protein bar.",
+      "SATURDAY: Curry-flavoured ice cream.",
+      "SUNDAY: Roast dinner. (Curry.)",
       "Please do not ask the food dispenser for a cup of tea. It will try."
     ] },
     { title: "Duty Rota", lines: [
