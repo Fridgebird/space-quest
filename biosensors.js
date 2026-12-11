@@ -7,7 +7,20 @@ window.BioSensors = (function () {
   const B = BIO_SENSORS;
   const WIDTH = 90, ROWS = 22, PERIOD = 15;
   const JUNK = ["0x3F", "0xA1", "::", ";", "#", "%%", "<>", "~", "[!]", "@", "^", "07", "9B", "&", "=="];
-  const ERRORS = ["Bad command or file name", "Abort, Retry, Fail?", "Syntax error", "Access denied", "Not ready reading drive B:"];
+  // Replies to a wrong command: each must read plainly as "that didn't work".
+  const ERRORS = [
+    "Bad command or file name",
+    "Syntax error",
+    "Access denied",
+    "Invalid parameter",
+    "Command failed",
+    "Command not recognised",
+    "Operation not possible",
+    "Invalid command. Try again.",
+    "General failure executing command",
+    "Error: unable to comply"
+  ];
+  let lastError = -1;
   const SEED = 2626;
   B.command.forEach((w) => {
     if (/(.)\1/.test(w) || w.length > PERIOD - 3) console.warn("Bio sensors: \"" + w + "\" can't float cleanly (doubled letter or too long)");
@@ -117,7 +130,7 @@ window.BioSensors = (function () {
   }
 
   function show() { if (cmd) cmd.textContent = "C:\\JMC> " + typed.join(" "); }
-  function say(text) { if (reply) reply.textContent = text; }
+  function say(text, bad) { if (reply) { reply.textContent = text; reply.className = "bio-reply" + (bad ? " bio-bad" : ""); } }
   function run() {
     if (!typed.length) return;
     if (typed.join(" ") === B.command.join(" ")) {
@@ -125,7 +138,11 @@ window.BioSensors = (function () {
       if (onSolved) onSolved();
       return;
     }
-    say(ERRORS[Math.floor(Math.random() * ERRORS.length)]);
+    // A different message from last time, so a second wrong try visibly changes.
+    let i;
+    do i = Math.floor(Math.random() * ERRORS.length); while (i === lastError);
+    lastError = i;
+    say(ERRORS[i], true);
     Sfx.buzz();
     typed = [];
     show();
