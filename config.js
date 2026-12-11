@@ -116,7 +116,7 @@ window.ALERTS = [
   {
     id: "warp-core", title: "Warp core offline", clearedTitle: "Warp core online",
     instructions: [
-      "Placeholder: the warp core is offline. Complete the Electrical, Dilithium and Plasma checklists to bring it online.",
+      "The warp core is offline. Complete the Electrical, Dilithium and Plasma checklists to bring it online.",
       "Open the warp core controls below."
     ],
     clearedText: "Supersonic combustion engine running. Warp core online.",
@@ -124,13 +124,13 @@ window.ALERTS = [
   },
   {
     id: "control-rods", title: "Warp drive control rods depleted", clearedTitle: "Warp drive control rods",
-    instructions: ["Placeholder: instructions for transporting the control rods."],
+    instructions: ["The warp drive control rods are depleted. Eight fresh control rods must be carried from Radioactive Storage to the warp drive.", "Handle with radiation-protected fingertips only."],
     clearedText: "Control rods installed. Warp drive fuelled."
   },
   {
     id: "power-coupling", title: "Main power coupling",
     instructions: [
-      "Placeholder: the main power coupling is disconnected. Restore the wiring using the ship's wiring diagram.",
+      "The main power coupling is disconnected. Restore the wiring using the ship's wiring diagram.",
       "Tap a terminal on the left, then a terminal on the right, to connect them."
     ],
     clearedText: "Main power coupling restored.",
@@ -142,13 +142,13 @@ window.ALERTS = [
   },
   {
     id: "navicom", title: "Navicom destination not set", clearedTitle: "Navicom destination set",
-    instructions: ["Placeholder: plot a course using the astronavigation charts, then enter the course code below."],
+    instructions: ["Plot a course using the astronavigation charts, then enter the course code below."],
     clearedText: "Destination set: Earth. Course plotted.",
     code: "2626"
   },
   {
     id: "bio-sensors", title: "Ship-wide bio sensors offline", clearedTitle: "Ship-wide bio sensors",
-    instructions: ["Placeholder: the bio sensor array is offline and auto-recovery has failed. Run the diagnostic below."],
+    instructions: ["The bio sensor array is offline and auto-recovery has failed. Run the diagnostic below."],
     clearedText: "Bio sensors online. Scanning ship...",
     biosensors: true
   },
@@ -171,7 +171,7 @@ window.ALERTS = [
     id: "infestation", title: "Infestation detected", standbyTitle: "Biohazard monitor", clearedTitle: "Biohazard monitor",
     standby: true,
     standbyText: ["No biohazards detected."],
-    instructions: ["Placeholder: details of the infestation."],
+    instructions: ["Kibble infestation detected in the cable tier. Assemble an extermination squad.", "See the Star Corps safety notice: Beware of Kibbles."],
     clearedText: "Infestation contained."
   }
 ];
@@ -183,23 +183,23 @@ window.CONTROLS_TITLE = "Warp Core Start-up";
 //    that's always green (nominal), just for show, with `text` paragraphs for the monitor.
 window.SYSTEMS = [
   { alert: "warp-core" },
-  { id: "life-support", title: "Life support", text: ["Oxygen 20.9%. CO2 0.04%. Cabin pressure 101 kPa.", "Placeholder: all within limits."] },
-  { id: "hull", title: "Hull integrity", text: ["Hull integrity 98.2%.", "Placeholder: minor dents on the cargo bay doors. Still there from last time."] },
+  { id: "life-support", title: "Life support", text: ["Oxygen 20.9%. CO2 0.04%. Cabin pressure 101 kPa.", "All within limits."] },
+  { id: "hull", title: "Hull integrity", text: ["Hull integrity 98.2%.", "Minor dents on the cargo bay doors. Still there from last time."] },
   { alert: "control-rods" },
-  { id: "gravity", title: "Artificial gravity", text: ["Gravity 1.00 g.", "Placeholder: nominal."] },
+  { id: "gravity", title: "Artificial gravity", text: ["Gravity 1.00 g.", "Nominal."] },
   { alert: "power-coupling" },
-  { id: "dampers", title: "Inertial dampers", text: ["Placeholder: inertial dampers nominal."] },
-  { id: "stasis", title: "Stasis bay", text: ["Placeholder: stasis pods powered down. Revival complete."] },
+  { id: "dampers", title: "Inertial dampers", text: ["Inertial dampers nominal."] },
+  { id: "stasis", title: "Stasis bay", text: ["Stasis pods powered down. Revival complete."] },
   { alert: "navicom" },
-  { id: "reclamation", title: "Waste reclamation", text: ["Placeholder: waste reclamation nominal. Do not ask what's in the soup."] },
+  { id: "reclamation", title: "Waste reclamation", text: ["Waste reclamation nominal. Do not ask what's in the soup."] },
   { alert: "bio-sensors" },
   { alert: "stowaway" },
-  { id: "galley", title: "Galley food dispenser", text: ["Placeholder: food dispenser nominal. Menu: curry, curry or curry."] },
+  { id: "galley", title: "Galley food dispenser", text: ["Food dispenser nominal. Menu: curry, curry or curry."] },
   { alert: "infestation" },
   { alert: "pathogen" },
-  { id: "coffee", title: "Coffee machine", text: ["Placeholder: coffee machine nominal. Coffee quality: questionable."] },
-  { id: "airlocks", title: "Airlock seals", text: ["Placeholder: all airlock seals holding."] },
-  { id: "hot-water", title: "Hot water", text: ["Placeholder: hot water available. Showers limited to 3 minutes."] }
+  { id: "arcade", title: "Crew arcade machine", text: ["High score: SERVICE DROID, 9,999,999.", "Space Invaders unplugged on the Captain's orders, after the crew mistook a real alien fleet for level 12.", "Asteroids out of order. The asteroids are real and are outside."] },
+  { id: "airlocks", title: "Airlock seals", text: ["All airlock seals holding."] },
+  { id: "hot-water", title: "Hot water", text: ["Hot water available. Showers limited to 3 minutes."] }
 ];
 
 // 10) Ship's Log menu item. It's locked with the Klatchian cipher: a sudoku in glyphs
