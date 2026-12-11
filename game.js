@@ -63,8 +63,8 @@ function renderNames(names, enlisted, candidate) {
     const file = make("article", "file" + (c.droid ? " droid" : ""));
     const rec = make("div", "rec");
     rec.append(
-      make("span", "rk", c.role),
-      make("span", "nm", name || "[Name]"),
+      make("span", null, "NAME: " + (name || "[Name]").toUpperCase()),
+      make("span", null, "DUTY: " + c.role.toUpperCase()),
       make("span", "dim", "RANK: " + c.rank.toUpperCase()),
       make("span", "dim", "EMPLOYEE NO. " + c.staff),
       make("span", "dim", c.droid ? "STASIS POD: NONE" : "STASIS POD " + pod),

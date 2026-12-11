@@ -36,7 +36,7 @@ window.SHIP = {
   details: [
     ["Builder", "Lunar Drydock Co., yard no. 2626"],
     ["Registry", "SCB-2626-0451"],
-    ["Home port", "Earth"]
+    ["Home port", "Peebles Space Dock, Earth"]
   ],
   plateNote: "Max load 48,000 t · DO NOT EXCEED (again)"
 };
