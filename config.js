@@ -176,7 +176,7 @@ window.ALERTS = [
     id: "infestation", title: "Infestation detected", standbyTitle: "Biohazard monitor", clearedTitle: "Biohazard monitor",
     standby: true, klaxon: true,
     standbyText: ["No biohazards detected."],
-    instructions: ["Kibble infestation detected in the cable tier. Assemble an extermination squad.", "See the Star Corps safety notice: Beware of Kibbles."],
+    instructions: ["Kibble infestation detected in the main hold. Assemble an extermination squad.", "See the Star Corps safety notice: Beware of Kibbles."],
     clearedText: "Infestation contained."
   }
 ];
