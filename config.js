@@ -252,22 +252,21 @@ window.BIO_SENSORS = {
 //     that are just there for atmosphere. Each screen has a `title` and `lines` (paragraphs).
 window.STAR_CORPS = {
   screens: [
-    // Keep in step with directives.html, the printed poster.
+    // The tablet's list. The printed poster (directives.html) has a DIFFERENT list, so the
+    // crew must find and read it for the exam; only 1066 and 8810 (the stowaway pair)
+    // are on both, and the poster copies those two from here.
     { title: "Star Corps Directives", lines: [
       "Directive 34: No crew member may operate the food dispenser while wearing oven gloves.",
       "Directive 101: No running in the corridors.",
       "Directive 147: Crew must not eat the cargo.",
-      "Directive 303: All crew must be able to recite the Star Corps motto on request.",
+      "Directive 512: The last crew member to leave the Bridge must turn off the lights.",
       "Directive 1066: Any stowaway discovered aboard while the crew is out of hyperwarp stasis shall be ejected through the nearest airlock without delay. Failure to comply is a court-martial offence.",
       "Directive 2112: The ship's droid may not be ordered to clean anything that is still moving.",
-      "Directive 2770: Objects floating in zero gravity remain the property of their owner.",
-      "Directive 4471: On first contact with an alien species, crew are to offer a biscuit and avoid mentioning politics.",
+      "Directive 3141: To save time, pi is to be rounded to 3 in all ship's calculations.",
       "Directive 5001: A crew member who has not been told about a directive is still bound by it.",
-      "Directive 7734: Sock odour in the Crew Quarters is classed as a Grade 2 biohazard.",
+      "Directive 6502: The ship's computer is always right. Crew who disagree must fill in form 6502-B.",
       "Directive 8810: In a crisis, the Captain is authorised to enlist any person not on the crew manifest to the temporary rank of Ensign, on completion of the Star Corps Entrance Examination.",
-      "Directive 9120: Airlocks are not to be used as a shortcut.",
       "Directive 12950: The Officers' Mess is for officers only. Ensigns may enter on Tuesdays.",
-      "Directive 19451: The ship must not enter hyperwarp while any crew member is in the shower.",
       "Directive 66013: The Captain's chair is reserved for the Captain. Sitting in it \"just to see what it feels like\" is a disciplinary offence."
     ] },
     { title: "Galley Menu", lines: [
@@ -315,7 +314,8 @@ window.STAR_CORPS = {
 //     Each question has `q`, `options` (the choices shown, A to D) and `answer` (which
 //     option is right, counting from 0: 0 = A, 1 = B, 2 = C, 3 = D). Mix up which letter
 //     is right from question to question.
-//     These are placeholders, to be replaced.
+//     In an option, {motto} is replaced by the Star Corps motto typed into Mission Control
+//     (from the pre-game exercise).
 window.EXAM = {
   passMark: 10,
   retrySeconds: 30,
@@ -324,13 +324,13 @@ window.EXAM = {
     { q: "What is the approximate speed of light in a vacuum?", options: ["30,000 km per second", "300,000 km per second", "3,000,000 km per second", "1,235 km per hour"], answer: 1 },
     { q: "This ship's cargo hold is three quarters full. Using the ship's maximum load, how many tonnes of cargo are on board?", options: ["12,000 t", "32,000 t", "36,000 t", "40,000 t"], answer: 2 },
     { q: "How many chambers does the human heart have?", options: ["2", "3", "4", "6"], answer: 2 },
-    { q: "Which planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Mercury"], answer: 1 },
-    { q: "According to Star Corps regulations, when must stowaways be ejected into space?", options: ["On sight", "After a fair trial", "Prior to hyperwarp", "Never"], answer: 2 },
+    { q: "Ewoks inhabit the moon of which planet?", options: ["Tatooine", "Ceti Alpha VI", "Vogsphere", "Endor"], answer: 3 },
+    { q: "Which Star Corps directive covers use of airlocks as a shortcut?", options: ["101", "363", "9120", "42241"], answer: 2 },
     { q: "Roughly how much would a 60 kg crew member weigh on the Moon?", options: ["The same", "About half", "About a sixth", "Nothing at all"], answer: 2 },
     { q: "A shuttle travels 600 km in 2 hours. What is its average speed?", options: ["120 km/h", "300 km/h", "600 km/h", "1,200 km/h"], answer: 1 },
     { q: "Which gas do plants take in to make their food?", options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Helium"], answer: 2 },
-    { q: "Placeholder poster question: what colour is the warp fuse cover?", options: ["Red", "Yellow and black", "Blue", "Green"], answer: 1 },
-    { q: "What is the Star Corps motto?", options: ["Placeholder: the real motto from the pre-game exercise", "Placeholder: wrong motto 1", "Placeholder: wrong motto 2", "Placeholder: wrong motto 3"], answer: 0 }
+    { q: "According to Star Corps directive 4471, what should alien species be offered on first contact?", options: ["Flowers", "Biscuit", "Compliments", "Money"], answer: 1 },
+    { q: "What is the Star Corps motto?", options: ["Ad astra, ad nauseam", "Boldly going, slightly lost", "{motto}", "We came, we saw, we filled in the form"], answer: 2 }
   ]
 };
 

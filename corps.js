@@ -4,6 +4,7 @@
 window.StarCorps = (function () {
   const Q = EXAM.questions;
   const LETTERS = "ABCDEFGH";
+  let motto = "";
   const STOWAWAY_RANK = (CREW.find((c) => c.stowaway) || { rank: "Ensign" }).rank;
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
@@ -83,7 +84,8 @@ window.StarCorps = (function () {
     if (q.options) {
       const opts = el("div", "corps-opts");
       q.options.forEach((o, j) => {
-        const b = button("corps-opt", LETTERS[j] + ". " + o, () => { Sfx.click(); answer(current, j); });
+        const text = o === "{motto}" ? (motto || "[Motto]") : o;
+        const b = button("corps-opt", LETTERS[j] + ". " + text, () => { Sfx.click(); answer(current, j); });
         b.classList.toggle("sel", Number(exam.answers["q" + current]) === j && hasAnswer(current));
         opts.appendChild(b);
       });
@@ -227,6 +229,8 @@ window.StarCorps = (function () {
     },
     // The crew's names, so a crew member can't sit the exam.
     setCrewNames(list) { crewNames = list || []; },
+    // The Star Corps motto from Mission Control, shown in place of {motto} in the exam.
+    setMotto(m) { if ((m || "") !== motto) { motto = m || ""; render(); } },
     // Back to the menu (used when the game is reset).
     reset() { page = "menu"; current = 0; verdict = ""; marking = false; lockUntil = 0; render(); }
   };

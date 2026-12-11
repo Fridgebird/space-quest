@@ -599,6 +599,7 @@ GameState.subscribe((state) => {
   if ($("corpsRoot")) {
     const crew = (state.names && state.names.crew) || {};
     StarCorps.setCrewNames(CREW.filter((c) => !c.stowaway && crew[c.id]).map((c) => crew[c.id].name));
+    StarCorps.setMotto(state.names && state.names.motto);
     StarCorps.setExam(state.exam);
   }
   if (!firstLoad && state.unlocked.log && !Cipher.isUnlocked()) Sfx.chime();

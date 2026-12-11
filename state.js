@@ -2,7 +2,7 @@
 // otherwise localStorage (demo mode: syncs between tabs in one browser only).
 //
 // State shape: { cleared: { "<alertId>": true, ... }, warped: true, resetAt: <timestamp>,
-//   names: { ship, cargo, science: true, crew: { "<crewId>": { name } } },
+//   names: { ship, cargo, motto, science: true, crew: { "<crewId>": { name } } },
 //   unlocked: { log: true }, raised: { "<alertId>": true },
 //   exam: { candidate: "name", answers: { q0: 1, q9: 3 }, passed: true },
 //   pathogen: { infected: "<crewId>" } }

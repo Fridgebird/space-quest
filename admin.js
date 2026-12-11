@@ -98,6 +98,7 @@ if (key !== ADMIN_KEY) {
   };
   const shipInput = field("Ship name", "nShip");
   const cargoInput = field("Cargo", "nCargo");
+  const mottoInput = field("Star Corps motto (from the pre-game exercise; the exam's right answer)", "nMotto");
   let dirty = false, filled = false;
   const markDirty = () => { dirty = true; saved.textContent = "Not sent yet"; saved.className = "saved pending"; };
 
@@ -131,6 +132,7 @@ if (key !== ADMIN_KEY) {
   crewRows.forEach(refreshRow);
   shipInput.addEventListener("input", markDirty);
   cargoInput.addEventListener("input", markDirty);
+  mottoInput.addEventListener("input", markDirty);
 
   const send = Object.assign(document.createElement("button"), { type: "submit", className: "send", textContent: "Send to ship" });
   const saved = Object.assign(document.createElement("div"), { className: "saved" });
@@ -140,7 +142,7 @@ if (key !== ADMIN_KEY) {
     const crew = {};
     crewRows.forEach((r) => { crew[r.c.id] = { name: r.input.value.trim() }; });
     const science = crewRows.find((r) => r.playing);
-    const names = { ship: shipInput.value.trim(), cargo: cargoInput.value.trim(), crew, science: science ? science.playing.checked : false };
+    const names = { ship: shipInput.value.trim(), cargo: cargoInput.value.trim(), motto: mottoInput.value.trim(), crew, science: science ? science.playing.checked : false };
     saved.textContent = "Sending…"; saved.className = "saved pending";
     GameState.setNames(names).then(() => {
       dirty = false;
@@ -154,6 +156,7 @@ if (key !== ADMIN_KEY) {
     n = n || {};
     shipInput.value = n.ship || "";
     cargoInput.value = n.cargo || "";
+    mottoInput.value = n.motto || "";
     crewRows.forEach((r) => {
       const saved = (n.crew && n.crew[r.c.id]) || {};
       r.input.value = saved.name || "";
