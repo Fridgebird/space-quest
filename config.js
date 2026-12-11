@@ -69,12 +69,10 @@ window.EMPTY_POD = 5;
 window.MESSAGES = [
   {
     from: "Ship's Computer",
-    subject: "Emergency stasis revival",
+    subject: "Emergency cryosleep revival",
     body: [
-      "Crew, you have been awoken from stasis because this ship is lost in deep space.",
-      "Prolonged stasis has caused memory loss. This is expected. Your identities can be found in the Crew Manifest.",
-      "Multiple ship systems have raised alerts. All alerts must be cleared before the warp drive can be engaged.",
-      "Clear every alert, engage the warp drive, and you can still reach Earth in time for Christmas."
+      "Crew, you have been awoken from cryosleep because the ship has fallen out of hyperwarp on our journey back to Earth. The ship is currently lost in deep space. Multiple ship systems have raised alerts. All alerts must be cleared before you can engage the warp drive and continue our journey to reach Earth in time for the Star Corps Xmas Party.",
+      "Because you have been abruptly woken from cryosleep, you may be suffering from memory loss. This is normal and is called stasis amnesia. You can familiarise yourselves with your identities using the crew manifest."
     ]
   }
 ];
