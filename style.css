@@ -236,6 +236,7 @@ main h2 { font-size: 1.4rem; margin: 0 0 16px; opacity: .92; }
 .bio-bad { color: #ff6b5a; text-shadow: 0 0 6px rgba(255,75,35,.75); }
 .bio-ok { color: var(--green); text-shadow: 0 0 6px rgba(92,255,138,.6); }
 .bio-dump { margin: 10px 0 0; font-family: var(--crt-face); line-height: 1.15; white-space: pre; overflow: hidden; }
+.bio-mark { display: inline-block; width: 1ch; text-align: center; transform: scale(1.9); transform-origin: 50% 80%; color: #fff1c9; text-shadow: 0 0 8px rgba(255,190,90,.9); }
 .bio-await { margin-top: 10px; animation: await-blink 1.6s steps(2) infinite; }
 @keyframes await-blink { 50% { opacity: .35; } }
 .bio-line { margin-top: 16px; }

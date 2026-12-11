@@ -98,7 +98,13 @@ window.BioSensors = (function () {
     }
     screen.appendChild(el("p", "bio-bad", "BIO SENSOR ARRAY: OFFLINE. AUTO-RECOVERY FAILED."));
     screen.appendChild(el("p", null, "Core dump follows:"));
-    dump = el("pre", "bio-dump", dumpRows().join("\n"));
+    // Above the dump, two markers one block apart: fuse them into three and the eyes are
+    // crossed by exactly the right amount for the hidden words. Each marker is its own
+    // 1ch-wide span so a fallback font for the arrow can't knock the spacing out.
+    dump = el("pre", "bio-dump");
+    const mid = Math.floor(WIDTH / 2) - Math.floor(PERIOD / 2);
+    dump.append(" ".repeat(mid), el("span", "bio-mark", "▼"), " ".repeat(PERIOD - 1), el("span", "bio-mark", "▼"),
+      "\n" + dumpRows().join("\n"));
     screen.appendChild(dump);
     screen.appendChild(el("p", "bio-await", "Awaiting instructions"));
 
@@ -133,7 +139,10 @@ window.BioSensors = (function () {
   function say(text, bad) { if (reply) { reply.textContent = text; reply.className = "bio-reply" + (bad ? " bio-bad" : ""); } }
   function run() {
     if (!typed.length) return;
-    if (typed.join(" ") === B.command.join(" ")) {
+    // A word typed twice in a row counts once: crossing the eyes too far makes words
+    // float twice, so RESTART RESTART LIFESIGNS LIFESIGNS /FORCE is accepted too.
+    const said = typed.filter((w, i) => w !== typed[i - 1]);
+    if (said.join(" ") === B.command.join(" ")) {
       say("RUNNING...");
       if (onSolved) onSolved();
       return;
