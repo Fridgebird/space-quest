@@ -261,7 +261,7 @@ window.STAR_CORPS = {
       "Directive 1066: Any stowaway discovered aboard while the crew is out of hyperwarp stasis shall be ejected through the nearest airlock without delay. Failure to comply is a court-martial offence.",
       "Directive 2112: The ship's droid may not be ordered to clean anything that is still moving.",
       "Directive 2770: Objects floating in zero gravity remain the property of their owner.",
-      "Directive 4471: On first contact with an alien species, crew are to offer a biscuit and avoid mentioning Earth television.",
+      "Directive 4471: On first contact with an alien species, crew are to offer a biscuit and avoid mentioning politics.",
       "Directive 5001: A crew member who has not been told about a directive is still bound by it.",
       "Directive 7734: Sock odour in the Crew Quarters is classed as a Grade 2 biohazard.",
       "Directive 8810: In a crisis, the Captain is authorised to enlist any person not on the crew manifest to the temporary rank of Ensign, on completion of the Star Corps Entrance Examination.",
