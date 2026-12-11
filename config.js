@@ -258,7 +258,7 @@ window.STAR_CORPS = {
       "Directive 101: No running in the corridors.",
       "Directive 147: Crew must not eat the cargo.",
       "Directive 303: All crew must be able to recite the Star Corps motto on request.",
-      "Directive 1066: Any stowaway discovered aboard while the crew is out of hyperwarp stasis shall be ejected through the nearest airlock without delay.",
+      "Directive 1066: Any stowaway discovered aboard while the crew is out of hyperwarp stasis shall be ejected through the nearest airlock without delay. Failure to comply is a court-martial offence.",
       "Directive 2112: The ship's droid may not be ordered to clean anything that is still moving.",
       "Directive 2770: Objects floating in zero gravity remain the property of their owner.",
       "Directive 4471: On first contact with an alien species, crew are to offer a biscuit and avoid mentioning Earth television.",
