@@ -268,19 +268,29 @@ window.STAR_CORPS = {
     { title: "Galley Menu", lines: [
       "MONDAY: Curry. TUESDAY: Curry. WEDNESDAY: Leftover curry.",
       "THURSDAY: Chef's surprise (curry). FRIDAY: Fish-shaped protein bar.",
-      "Placeholder: please do not ask the food dispenser for a cup of tea. It will try."
+      "Please do not ask the food dispenser for a cup of tea. It will try."
     ] },
     { title: "Duty Rota", lines: [
       "Hull scrubbing: ALL CREW (in stasis, so: nobody).",
       "Toilet descaling: SERVICE DROID.",
       "Polishing the captain's chair: SERVICE DROID.",
-      "Everything else: SERVICE DROID. (Placeholder)"
+      "Everything else: SERVICE DROID."
     ] },
     { title: "Holo-Film Library", lines: [
       "1. Attack of the Space Kibbles (cert. 15)",
       "2. Love Among the Asteroids",
       "3. Mining Safety Procedures, Volume 9 (4 hours)",
-      "Placeholder: tapes 4 to 212 have been chewed by something."
+      "4. The Princess Bride",
+      "5. The Christmas Angel",
+      "6. Revenge of the Toaster Droid",
+      "7. Four Weddings and a Black Hole",
+      "8. Lost in Space, Again (a documentary)",
+      "9. Brief Encounter with a Comet",
+      "10. My Captain Is a Robot (cert. U)",
+      "11. The Curry That Ate Deck 7",
+      "12. Escape from the Officers' Mess",
+      "13. Warp Core Maintenance: The Musical",
+      "Tapes 14 to 212 have been chewed by something."
     ] }
   ]
 };
