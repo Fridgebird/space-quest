@@ -339,7 +339,9 @@ Cipher.mount($("logRoot"), () => {
 // wire between them; tap a connected plug to unplug its wire (and pick that end up).
 const wiring = {}; // alertId -> { plug: otherPlug }, both ways round
 let wireSelected = null;
-const WIRE_COLOURS = ["#ff5d73", "#ffd166", "#4be3a0", "#5ee7ff", "#b89cff", "#ff9f43", "#f78fb3", "#a3e635"];
+// One colour per plug: a wire takes the colour of its lower-numbered plug, so adding or
+// moving one wire never recolours the others.
+const WIRE_COLOURS = ["#ff5d73", "#ffd166", "#4be3a0", "#5ee7ff", "#b89cff", "#ff9f43", "#f78fb3", "#a3e635", "#ffffff", "#e879f9", "#38bdf8", "#facc15"];
 const C = 200, RING = 150;
 const plugAt = (n, total, r) => {
   const ang = (n / total) * 2 * Math.PI - Math.PI / 2; // plug `total` sits at the top
@@ -357,13 +359,12 @@ function renderWiring(a, isCleared) {
   let svg = '<circle class="dial" cx="' + C + '" cy="' + C + '" r="' + (RING + 34) + '"/>' +
     '<circle class="dial-in" cx="' + C + '" cy="' + C + '" r="' + (RING - 26) + '"/>';
   // Wires: each pair once, curving in towards the middle of the dial.
-  let k = 0;
   for (let p = 1; p <= N; p++) {
     const q = links[p];
     if (q == null || q < p) continue;
     const [x1, y1] = plugAt(p, N, RING), [x2, y2] = plugAt(q, N, RING);
     const cx = C + ((x1 + x2) / 2 - C) * 0.35, cy = C + ((y1 + y2) / 2 - C) * 0.35;
-    svg += '<path class="wire' + (isCleared ? " powered" : "") + '" style="color:' + WIRE_COLOURS[k++ % WIRE_COLOURS.length] +
+    svg += '<path class="wire' + (isCleared ? " powered" : "") + '" style="color:' + WIRE_COLOURS[(p - 1) % WIRE_COLOURS.length] +
       '" d="M' + x1 + " " + y1 + " Q " + cx + " " + cy + ", " + x2 + " " + y2 + '"/>';
   }
   for (let p = 1; p <= N; p++) {
