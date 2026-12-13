@@ -324,6 +324,15 @@ main h2 { font-size: 1.4rem; margin: 0 0 16px; opacity: .92; }
 #wirePanel.done .term .post { fill: #3fbf63; }
 .wire { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; }
 .wire.powered { filter: drop-shadow(0 0 5px currentColor); }
+/* Power restored: current running along the wires and a glowing core in the dial */
+.current { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 16; opacity: .9; animation: current-flow .7s linear infinite; pointer-events: none; }
+@keyframes current-flow { to { stroke-dashoffset: -18; } }
+.core { pointer-events: none; }
+.core-glow { opacity: .55; transform-origin: 200px 200px; animation: core-pulse 1.6s ease-in-out infinite; }
+.core-ring { fill: #0b2414; stroke: #5cff8a; stroke-width: 3; filter: drop-shadow(0 0 8px #5cff8a); }
+.core text { fill: #eaffef; font-family: var(--stencil-face); font-size: 17px; letter-spacing: .1em; text-anchor: middle; dominant-baseline: central; filter: drop-shadow(0 0 6px #5cff8a); }
+@keyframes core-pulse { 50% { opacity: .95; transform: scale(1.08); } }
+#wirePanel.done .term .post { filter: drop-shadow(0 0 6px #5cff8a); }
 .wire-actions { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 14px; }
 
 /* ---------- Ending ---------- */

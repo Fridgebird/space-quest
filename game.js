@@ -356,8 +356,15 @@ function renderWiring(a, isCleared) {
   const w = a.wiring, N = w.plugs;
   let links = wiring[a.id] = wiring[a.id] || {};
   if (isCleared) { links = {}; w.solution.forEach(([p, q]) => { links[p] = q; links[q] = p; }); }
-  let svg = '<circle class="dial" cx="' + C + '" cy="' + C + '" r="' + (RING + 34) + '"/>' +
+  let svg = '<defs><radialGradient id="coreGlow"><stop offset="0" stop-color="#eaffef"/><stop offset=".45" stop-color="#5cff8a"/>' +
+    '<stop offset="1" stop-color="#0d4d22" stop-opacity="0"/></radialGradient></defs>' +
+    '<circle class="dial" cx="' + C + '" cy="' + C + '" r="' + (RING + 34) + '"/>' +
     '<circle class="dial-in" cx="' + C + '" cy="' + C + '" r="' + (RING - 26) + '"/>';
+  // Once restored: the middle of the dial lights up and current flows along every wire.
+  const core = !isCleared ? "" : '<g class="core"><circle class="core-ring" cx="' + C + '" cy="' + C + '" r="50"/>' +
+    '<circle class="core-glow" cx="' + C + '" cy="' + C + '" r="68" fill="url(#coreGlow)"/>' +
+    '<text x="' + C + '" y="' + (C - 10) + '">POWER</text><text x="' + C + '" y="' + (C + 12) + '">ONLINE</text></g>';
+  let current = "";
   // Wires: each pair once, curving in towards the middle of the dial.
   for (let p = 1; p <= N; p++) {
     const q = links[p];
@@ -366,7 +373,9 @@ function renderWiring(a, isCleared) {
     const cx = C + ((x1 + x2) / 2 - C) * 0.35, cy = C + ((y1 + y2) / 2 - C) * 0.35;
     svg += '<path class="wire' + (isCleared ? " powered" : "") + '" style="color:' + WIRE_COLOURS[(p - 1) % WIRE_COLOURS.length] +
       '" d="M' + x1 + " " + y1 + " Q " + cx + " " + cy + ", " + x2 + " " + y2 + '"/>';
+    if (isCleared) current += '<path class="current" d="M' + x1 + " " + y1 + " Q " + cx + " " + cy + ", " + x2 + " " + y2 + '"/>';
   }
+  svg += current + core;
   for (let p = 1; p <= N; p++) {
     const [x, y] = plugAt(p, N, RING), [tx, ty] = plugAt(p, N, RING + 30);
     svg += '<g class="term' + (wireSelected === p ? " sel" : "") + '" data-plug="' + p + '">' +
