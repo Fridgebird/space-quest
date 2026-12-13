@@ -136,13 +136,14 @@ window.ALERTS = [
     id: "power-coupling", title: "Main power coupling",
     instructions: [
       "The main power coupling is disconnected. Restore the wiring using the ship's wiring diagram.",
-      "Tap a terminal on the left, then a terminal on the right, to connect them."
+      "Tap a plug, then another plug, to connect them. Tap a connected plug to unplug its wire."
     ],
     clearedText: "Main power coupling restored.",
+    // 12 plugs round a dial like a clock face (12 at the top), matching the jigsaw.
+    // `solution` lists the plugs each wire joins.
     wiring: {
-      left: ["A", "B", "C", "D", "E", "F"],
-      right: ["1", "2", "3", "4", "5", "6"],
-      solution: { A: "4", B: "1", C: "6", D: "2", E: "5", F: "3" }
+      plugs: 12,
+      solution: [[1, 12], [2, 10], [3, 8], [4, 7], [5, 9], [6, 11]]
     }
   },
   {

@@ -28,7 +28,7 @@ if (key !== ADMIN_KEY) {
     row.querySelector(".t").textContent = a.title;
     const how =
       a.code ? "Crew enter code: " + a.code
-      : a.wiring ? "Crew wire: " + a.wiring.left.map((L) => L + "→" + a.wiring.solution[L]).join(", ")
+      : a.wiring ? "Crew wire: " + a.wiring.solution.map(([p, q]) => p + "–" + q).join(", ")
       : a.checklist ? "Crew complete the checklist on the tablet"
       : a.biosensors ? "Crew enter the command: " + BIO_SENSORS.command.join(" ")
       : "You clear this one";

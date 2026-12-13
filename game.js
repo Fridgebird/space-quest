@@ -335,35 +335,45 @@ Cipher.mount($("logRoot"), () => {
   });
 });
 
-// Wiring puzzles: tap a left terminal, then a right terminal, to connect them.
-const wiring = {}; // alertId -> { leftLabel: rightLabel }
+// Wiring puzzle: plugs round a dial, like a clock face. Tap a plug, then another, to run a
+// wire between them; tap a connected plug to unplug its wire (and pick that end up).
+const wiring = {}; // alertId -> { plug: otherPlug }, both ways round
 let wireSelected = null;
 const WIRE_COLOURS = ["#ff5d73", "#ffd166", "#4be3a0", "#5ee7ff", "#b89cff", "#ff9f43", "#f78fb3", "#a3e635"];
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const C = 200, RING = 150;
+const plugAt = (n, total, r) => {
+  const ang = (n / total) * 2 * Math.PI - Math.PI / 2; // plug `total` sits at the top
+  return [C + r * Math.cos(ang), C + r * Math.sin(ang)];
+};
+const unplug = (links, p) => { const q = links[p]; if (q != null) { delete links[q]; delete links[p]; } };
 
 function renderWiring(a, isCleared) {
   $("wirePanel").hidden = !(a && a.wiring);
   if (!a || !a.wiring) return;
   $("wirePanel").classList.toggle("done", isCleared);
-  const w = a.wiring;
-  const links = isCleared ? w.solution : (wiring[a.id] = wiring[a.id] || {});
-  const n = Math.max(w.left.length, w.right.length);
-  const LX = 80, RX = 320, y = (i) => 36 + i * 64;
-  let svg = "";
-  w.left.forEach((L, i) => {
-    const j = w.right.map(String).indexOf(String(links[L]));
-    if (j < 0) return;
-    svg += '<path class="wire' + (isCleared ? " powered" : "") + '" style="color:' + WIRE_COLOURS[i % WIRE_COLOURS.length] + '" d="M' + LX + " " + y(i) +
-      " C " + (LX + 120) + " " + y(i) + ", " + (RX - 120) + " " + y(j) + ", " + RX + " " + y(j) + '"/>';
-  });
-  const term = (side, label, i, x) =>
-    '<g class="term' + (side === "L" && wireSelected === label ? " sel" : "") + '" data-side="' + side + '" data-i="' + i + '">' +
-    '<circle class="hit" cx="' + x + '" cy="' + y(i) + '" r="30"/>' +
-    '<circle class="post" cx="' + x + '" cy="' + y(i) + '" r="15"/>' +
-    '<text x="' + (side === "L" ? x - 28 : x + 28) + '" y="' + y(i) + '" text-anchor="' + (side === "L" ? "end" : "start") + '">' + esc(label) + "</text></g>";
-  w.left.forEach((L, i) => { svg += term("L", L, i, LX); });
-  w.right.forEach((R, i) => { svg += term("R", R, i, RX); });
-  $("wireSvg").setAttribute("viewBox", "0 0 400 " + (n * 64 + 8));
+  const w = a.wiring, N = w.plugs;
+  let links = wiring[a.id] = wiring[a.id] || {};
+  if (isCleared) { links = {}; w.solution.forEach(([p, q]) => { links[p] = q; links[q] = p; }); }
+  let svg = '<circle class="dial" cx="' + C + '" cy="' + C + '" r="' + (RING + 34) + '"/>' +
+    '<circle class="dial-in" cx="' + C + '" cy="' + C + '" r="' + (RING - 26) + '"/>';
+  // Wires: each pair once, curving in towards the middle of the dial.
+  let k = 0;
+  for (let p = 1; p <= N; p++) {
+    const q = links[p];
+    if (q == null || q < p) continue;
+    const [x1, y1] = plugAt(p, N, RING), [x2, y2] = plugAt(q, N, RING);
+    const cx = C + ((x1 + x2) / 2 - C) * 0.35, cy = C + ((y1 + y2) / 2 - C) * 0.35;
+    svg += '<path class="wire' + (isCleared ? " powered" : "") + '" style="color:' + WIRE_COLOURS[k++ % WIRE_COLOURS.length] +
+      '" d="M' + x1 + " " + y1 + " Q " + cx + " " + cy + ", " + x2 + " " + y2 + '"/>';
+  }
+  for (let p = 1; p <= N; p++) {
+    const [x, y] = plugAt(p, N, RING), [tx, ty] = plugAt(p, N, RING + 30);
+    svg += '<g class="term' + (wireSelected === p ? " sel" : "") + '" data-plug="' + p + '">' +
+      '<circle class="hit" cx="' + x + '" cy="' + y + '" r="30"/>' +
+      '<circle class="post" cx="' + x + '" cy="' + y + '" r="14"/>' +
+      '<text x="' + tx + '" y="' + ty + '" text-anchor="middle">' + p + "</text></g>";
+  }
+  $("wireSvg").setAttribute("viewBox", "0 0 400 400");
   $("wireSvg").innerHTML = svg;
   $("wireActions").hidden = isCleared;
 }
@@ -373,15 +383,15 @@ $("wireSvg").addEventListener("click", (e) => {
   const a = openAlert;
   if (!g || !a || !a.wiring || cleared[a.id]) return;
   const links = wiring[a.id];
-  const i = Number(g.dataset.i);
-  if (g.dataset.side === "L") {
-    const L = a.wiring.left[i];
-    wireSelected = wireSelected === L ? null : L;
+  const p = Number(g.dataset.plug);
+  Sfx.click();
+  if (wireSelected === p) wireSelected = null;
+  else if (wireSelected == null) {
+    unplug(links, p);          // tapping a wired plug picks its wire up
+    wireSelected = p;
   } else {
-    const R = a.wiring.right[i];
-    // A right terminal takes one wire, so drop any wire already on it.
-    for (const k in links) if (links[k] === R) delete links[k];
-    if (wireSelected) links[wireSelected] = R;
+    unplug(links, p);          // a plug takes one wire
+    links[wireSelected] = p; links[p] = wireSelected;
     wireSelected = null;
   }
   $("codeError").textContent = "";
@@ -398,11 +408,11 @@ $("wirePower").addEventListener("click", () => {
   const a = openAlert;
   if (!a || !a.wiring) return;
   const links = wiring[a.id] || {};
-  if (a.wiring.left.some((L) => links[L] == null)) {
-    $("codeError").textContent = "Connect every terminal first.";
+  for (let p = 1; p <= a.wiring.plugs; p++) if (links[p] == null) {
+    $("codeError").textContent = "Connect every plug first.";
     return;
   }
-  if (a.wiring.left.every((L) => String(links[L]) === String(a.wiring.solution[L]))) {
+  if (a.wiring.solution.every(([p, q]) => links[p] === q)) {
     GameState.setCleared(a.id, true).catch(() => {
       $("codeError").textContent = "Transmission failed. Try again.";
     });
