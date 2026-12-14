@@ -227,10 +227,22 @@ window.SHIP_LOG = {
     ]
   },
   entries: [
-    ["2626-12-21 22:04", "Placeholder: log entry."],
-    ["2626-12-22 03:17", "Placeholder: log entry."],
-    ["2626-12-22 03:41", "Placeholder: log entry."],
-    ["2626-12-23 09:00", "Placeholder: log entry."]
+    // The hidden story: a stowaway boarded at Mongo (with kibble spores in their luggage),
+    // and the service droid caused every other fault, then locked this log to hide it.
+    ["2626-12-21 19:30", "CAPTAIN: Docked at Mongo. Cargo loaded and signed for. All crew through decontamination before boarding."],
+    ["2626-12-21 21:50", "CAPTAIN: Pre-flight bio-scan reports one unregistered life-form on board. Ship searched. Nothing found. Under Star Corps procedure, departure is not to be delayed. Earth Port Authority to be notified on arrival."],
+    ["2626-12-21 22:04", "AUTO: Crew in stasis. Hyperwarp engaged. Destination: Earth. Service droid on watch."],
+    ["2626-12-22 01:12", "AUTO: Intruder alarm, stasis bay."],
+    ["2626-12-22 03:16", "AUTO: Intruder alarm, stasis bay. (412th time.)"],
+    ["2626-12-22 03:17", "AUTO: Bio sensor array shut down. User: SERVICE DROID. Reason given: \"Too noisy.\""],
+    ["2626-12-22 03:29", "CCTV CAM 4, ENGINEERING: Service droid polishing the warp drive control desk, ready for arrival at Earth. Bucket of cleaning fluid placed on the desk."],
+    ["2626-12-22 03:41", "AUTO: Liquid detected on warp drive control desk. Emergency drop from hyperwarp. Navicom course cleared. Fuel rods spent."],
+    ["2626-12-22 03:44", "CCTV CAM 4, ENGINEERING: Cleaning fluid dripping into the main power coupling. Service droid unplugging every wire to clean the contacts."],
+    ["2626-12-22 03:52", "CCTV CAM 4, ENGINEERING: Service droid knocks the wiring diagram off the wall with its mop. Diagram smashed. Droid sweeps up the pieces and puts them away where they belong."],
+    ["2626-12-22 03:58", "AUTO: Service droid attempting to reconnect the main power coupling. Refused: droids are not certified for electrical work."],
+    ["2626-12-22 04:09", "AUTO: All CCTV cameras switched off. User: SERVICE DROID."],
+    ["2626-12-22 04:10", "AUTO: Ship's Log locked with Klatchian cipher. User: SERVICE DROID."],
+    ["2626-12-22 04:11", "AUTO: Ship lost in deep space. Multiple alerts. Emergency crew revival started."]
   ]
 };
 
