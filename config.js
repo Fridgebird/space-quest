@@ -228,21 +228,28 @@ window.SHIP_LOG = {
   },
   entries: [
     // The hidden story: a stowaway boarded at Mongo (with kibble spores in their luggage),
-    // and the service droid caused every other fault, then locked this log to hide it.
+    // and the service droid (Unit #ZX29B: the GM wears that serial number on an arm) caused
+    // every other fault, then locked this log to hide it. Times are galactic standard time.
     ["2626-12-21 19:30", "CAPTAIN: Docked at Mongo. Cargo loaded and signed for. All crew through decontamination before boarding."],
     ["2626-12-21 21:50", "CAPTAIN: Pre-flight bio-scan reports one unregistered life-form on board. Ship searched. Nothing found. Under Star Corps procedure, departure is not to be delayed. Earth Port Authority to be notified on arrival."],
-    ["2626-12-21 22:04", "AUTO: Crew in stasis. Hyperwarp engaged. Destination: Earth. Service droid on watch."],
+    ["2626-12-21 22:04", "AUTO: Crew in stasis. Hyperwarp engaged. Destination: Earth. Unit #ZX29B on watch."],
     ["2626-12-22 01:12", "AUTO: Intruder alarm, stasis bay."],
     ["2626-12-22 03:16", "AUTO: Intruder alarm, stasis bay. (412th time.)"],
-    ["2626-12-22 03:17", "AUTO: Bio sensor array shut down. User: SERVICE DROID. Reason given: \"Too noisy.\""],
-    ["2626-12-22 03:29", "CCTV CAM 4, ENGINEERING: Service droid polishing the warp drive control desk, ready for arrival at Earth. Bucket of cleaning fluid placed on the desk."],
-    ["2626-12-22 03:41", "AUTO: Liquid detected on warp drive control desk. Emergency drop from hyperwarp. Navicom course cleared. Fuel rods spent."],
-    ["2626-12-22 03:44", "CCTV CAM 4, ENGINEERING: Cleaning fluid dripping into the main power coupling. Service droid unplugging every wire to clean the contacts."],
-    ["2626-12-22 03:52", "CCTV CAM 4, ENGINEERING: Service droid knocks the wiring diagram off the wall with its mop. Diagram smashed. Droid sweeps up the pieces and puts them away where they belong."],
-    ["2626-12-22 03:58", "AUTO: Service droid attempting to reconnect the main power coupling. Refused: droids are not certified for electrical work."],
-    ["2626-12-22 04:09", "AUTO: All CCTV cameras switched off. User: SERVICE DROID."],
-    ["2626-12-22 04:10", "AUTO: Ship's Log locked with Klatchian cipher. User: SERVICE DROID."],
-    ["2626-12-22 04:11", "AUTO: Ship lost in deep space. Multiple alerts. Emergency crew revival started."]
+    ["2626-12-22 03:17", "AUTO: Bio sensor array shut down. User: UNIT #ZX29B. Reason given: \"Too noisy.\""],
+    ["2626-12-22 11:40", "AUTO: Stasis pod lids polished by Unit #ZX29B. Pod lids now 340% shinier than regulation. Crew may need sunglasses on revival."],
+    ["2626-12-23 00:15", "AUTO: Unit #ZX29B has watched holo-films 1 to 13. Tape 14 found chewed by something."],
+    ["2626-12-23 03:29", "CCTV CAM 4, ENGINEERING: Unit #ZX29B polishing the warp drive control desk, ready for arrival at Earth. Bucket of cleaning fluid placed on the desk."],
+    ["2626-12-23 03:41", "AUTO: Liquid detected on warp drive control desk. Emergency drop from hyperwarp."],
+    ["2626-12-23 03:41", "AUTO: Navicom course cleared automatically."],
+    ["2626-12-23 03:41", "AUTO: Warp acceleration fuel rods spent."],
+    ["2626-12-23 03:44", "CCTV CAM 4, ENGINEERING: Cleaning fluid dripping into the main power coupling."],
+    ["2626-12-23 03:45", "CCTV CAM 4, ENGINEERING: Unit #ZX29B seen unplugging every wire to clean the contacts."],
+    ["2626-12-23 03:52", "CCTV CAM 4, ENGINEERING: Unit #ZX29B detected knocking the wiring diagram off the wall with its mop. Diagram smashed."],
+    ["2626-12-23 03:53", "CCTV CAM 4, ENGINEERING: Unit #ZX29B seen sweeping up pieces."],
+    ["2626-12-23 03:58", "AUTO: Unit #ZX29B attempting to reconnect the main power coupling. Refused: Unit #ZX29B is not certified for electrical work."],
+    ["2626-12-23 04:09", "AUTO: All CCTV cameras switched off. User: UNIT #ZX29B."],
+    ["2626-12-23 04:10", "AUTO: Ship's Log locked with Klatchian cipher. User: UNIT #ZX29B."],
+    ["2626-12-23 04:11", "AUTO: Ship lost in deep space. Multiple alerts. Emergency crew revival started."]
   ]
 };
 
