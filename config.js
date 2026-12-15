@@ -126,8 +126,8 @@ window.ALERTS = [
     // (The id stays "control-rods" so saved games keep working; they're fuel rods now.)
     id: "control-rods", title: "Warp drive fuel rods depleted", clearedTitle: "Warp drive fuel rods",
     instructions: [
-      "The warp drive has used up its fuel. Fresh hyperwarp fuel rods are held in the containment cask in Radioactive Storage and must be taken to the warp drive in Engineering, one rod for every crew member.",
-      "WARNING: outside the cask, fuel rods are only stable inside a closed containment ring. The crew must form a ring, with each rod held between two crew members by its insulated caps, one fingertip on each end. Never touch the shaft. Never break the ring.",
+      "The warp drive has used up its fuel. Fresh hyperwarp fuel rods are held in the containment cask in Radioactive Storage and must be taken to the warp drive in Engineering. The warp drive needs five rods.",
+      "WARNING: outside the cask, fuel rods are only stable inside a closed containment ring. Five crew members must form a ring, with each rod held between two of them by its insulated caps, one fingertip on each end. Never touch the shaft. Never break the ring. Crew may swap places only while the ring stands still.",
       "A dropped rod will irradiate the crew members holding it. Irradiated crew must be decontaminated in Sick Bay before the ring can be re-formed at the cask."
     ],
     clearedText: "Fuel rods loaded. Warp drive fuelled."
