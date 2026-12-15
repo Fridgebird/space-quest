@@ -11,8 +11,9 @@ if (key !== ADMIN_KEY) {
     '<div id="list"></div>' +
     '<div class="row" id="logRow"><div class="info"><div class="t">Ship&#39;s Log</div><div class="r" id="logInfo"></div></div><button class="toggle" id="logBtn"></button></div>' +
     '<div class="row" id="examRow"><div class="info"><div class="t">Star Corps exam</div><div class="r" id="examInfo"></div></div><button class="toggle" id="examBtn"></button></div>' +
+    '<div class="ending" id="endingBox"><div class="t">The ending</div><div class="r">How the end story goes. Set these before the crew engage the warp drive.</div></div>' +
     '<div class="warp" id="warp"></div>' +
-    '<button class="reset" id="reset">Reset game (raise all alerts, standby alerts back on standby, lock the log, wipe the exam, back to log-on)</button>';
+    '<button class="reset" id="reset">Reset game (raise all alerts, standby alerts back on standby, lock the log, wipe the exam and ending choices, back to log-on)</button>';
 
   let cleared = {}, raised = {};
   const rows = {};
@@ -168,12 +169,46 @@ if (key !== ADMIN_KEY) {
     filled = true;
   }
 
+  // The ending: one row of buttons per question in ENDING.outcomes. Tap the chosen answer
+  // again to go back to automatic.
+  const endingRows = ENDING.outcomes.map((o) => {
+    const q = document.createElement("div");
+    q.className = "q";
+    const label = document.createElement("div");
+    label.textContent = o.question;
+    const opts = document.createElement("div");
+    opts.className = "opts";
+    const btns = o.options.map((opt) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = opt.label;
+      b.addEventListener("click", () => GameState.setEnding(o.key, b.classList.contains("set") ? null : opt.value));
+      opts.appendChild(b);
+      return { b, opt };
+    });
+    q.append(label, opts);
+    document.getElementById("endingBox").appendChild(q);
+    return { o, btns };
+  });
+  function renderEnding(state) {
+    endingRows.forEach(({ o, btns }) => {
+      const chosen = state.ending[o.key] || null;
+      const value = EndingStory.outcome(o, state);
+      btns.forEach(({ b, opt }) => {
+        b.classList.toggle("on", opt.value === value);
+        b.classList.toggle("set", opt.value === chosen);
+        b.title = opt.value === value && !chosen ? "Automatic" : "";
+      });
+    });
+  }
+
   document.getElementById("reset").addEventListener("click", () => {
     if (confirm("Reset the whole game, lock the Ship's Log, wipe the exam and send the tablet back to the log-on screen? (Names are kept.)")) GameState.reset();
   });
 
   GameState.subscribe((state) => {
     fillNames(state.names);
+    renderEnding(state);
     // Fill the infected list from the crew names (the stowaway by the name they gave at the exam).
     const pick = document.getElementById("infectedPick");
     if (pick) {

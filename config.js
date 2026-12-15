@@ -77,10 +77,57 @@ window.MESSAGES = [
   }
 ];
 
-// 7) Text for the ending, shown after the Warp button is pressed.
+// 7) The ending, after the Warp button is pressed: warp, Earth, then a scrolling story of
+//    what happened next, then the final screen.
+//    In the text, {ship} is the ship's name, {cargo} the cargo, {captain} the Captain's name
+//    and {stowaway} the stowaway's name (or "the stowaway" if nobody knows it).
+//    Each paragraph starts with a capital letter automatically.
 window.ENDING = {
+  // The final screen
   title: "Welcome home, crew",
-  text: "You made it back to Earth in time for Christmas!"
+  text: "Docked at Peebles Space Dock, just in time for the Star Corps Xmas Party.",
+  // OPTIONAL: a photo for the final screen, e.g. "party.jpg" uploaded next to index.html.
+  // It's on the public website once uploaded, so anyone with the link could see it.
+  photo: "",
+
+  // The scrolling story
+  episode: "Episode 2626",
+  heading: "Homecoming",
+  intro: [
+    "With every alert cleared, the {ship} leapt back into hyperwarp and dropped out over Earth with hours to spare."
+  ],
+  // Only added when the cargo has been named in Mission Control.
+  cargo: "Its cargo of {cargo} was signed for at Peebles Space Dock, only slightly chewed.",
+
+  // Mission Control asks you each `question` and the story uses the paragraph for your answer.
+  // `auto` picks an answer if you leave it blank: "exam" means Enlisted if the stowaway passed
+  // the exam, otherwise the first option.
+  outcomes: [
+    { key: "droid", question: "Did the crew work out that Unit #ZX29B caused the damage?",
+      options: [
+        { value: "free", label: "No", text: "Nobody ever found out who spilled the cleaning fluid. Unit #ZX29B was named Droid of the Month for its tireless polishing, and has been put in charge of the warp drive control desk for the next voyage." },
+        { value: "caught", label: "Yes", text: "A Star Corps inquiry confirmed what the crew had worked out: Unit #ZX29B spilled cleaning fluid on the warp drive control desk, unplugged the main power coupling, smashed the wiring diagram and locked the Ship's Log to hide it all. It has been reassigned to toilet descaling. Permanently." }
+      ] },
+    { key: "stowaway", question: "What happened to the stowaway?", auto: "exam",
+      options: [
+        { value: "undiscovered", label: "Never found", text: "Nobody noticed that one of the crew had never been on the crew manifest. At Peebles Space Dock, the Earth Port Authority quietly led {stowaway} away for questioning, exactly as Star Corps procedure required." },
+        { value: "ignored", label: "Found, not dealt with", text: "The crew found the stowaway but could not bring themselves to follow Directive 1066. Captain {captain} now faces a court-martial, postponed until after the party. In the meantime, {stowaway} has been given a job in the galley. Mostly curry." },
+        { value: "ejected", label: "Ejected", text: "Under Directive 1066, {stowaway} was ejected through the airlock. They were picked up two days later by a passing ice-cream van, and are said to be considering legal action." },
+        { value: "enlisted", label: "Enlisted", text: "Ensign {stowaway}, who stowed away on Mongo, passed the Star Corps Entrance Exam and was enlisted under Directive 8810. Their first official duty was carrying the trifle." }
+      ] },
+    { key: "kibbles", question: "Did the crew work out where the kibbles came from?",
+      options: [
+        { value: "unsolved", label: "No", text: "Nobody ever found out how the kibbles got aboard. Some are believed to be living in the main hold to this day. Listen carefully and you may hear them giggling." },
+        { value: "solved", label: "Yes", text: "The crew traced the kibble spores to luggage that had skipped decontamination on Mongo. Mongo has been added to the Star Corps list of kibble-infested worlds." }
+      ] }
+  ],
+
+  outro: [
+    "And so the crew of the {ship}, still a little hazy from stasis amnesia, walked into the Star Corps Xmas Party just as the crackers were being pulled.",
+    "Merry Christmas, crew."
+  ],
+  // The crew list at the end of the scroll (names from Mission Control; the stowaway only if enlisted).
+  creditsTitle: "The crew of the {ship}"
 };
 
 // 8) The alerts. Each one is a red warning light on the Alerts screen (green once

@@ -5,7 +5,8 @@
 //   names: { ship, cargo, motto, science: true, crew: { "<crewId>": { name } } },
 //   unlocked: { log: true }, raised: { "<alertId>": true },
 //   exam: { candidate: "name", answers: { q0: 1, q9: 3 }, passed: true },
-//   pathogen: { infected: "<crewId>" } }
+//   pathogen: { infected: "<crewId>" },
+//   ending: { droid: "caught", stowaway: "enlisted", kibbles: "solved" } }  (Mission Control's choices for the end crawl)
 
 window.GameState = (function () {
   // Firebase 8 is built for older browsers too (the tablet's Chrome can't read Firebase 10).
@@ -55,7 +56,7 @@ window.GameState = (function () {
     // Calls cb(state) now and on every change. Optional onConn(bool) reports connection status.
     subscribe(cb, onConn) {
       return init().then(() => {
-        const normalise = (s) => Object.assign({ cleared: {}, warped: false, resetAt: null, names: null, unlocked: {}, raised: {}, exam: {}, pathogen: {} }, s);
+        const normalise = (s) => Object.assign({ cleared: {}, warped: false, resetAt: null, names: null, unlocked: {}, raised: {}, exam: {}, pathogen: {}, ending: {} }, s);
         if (isDemo) {
           const fire = () => cb(normalise(readDemo()));
           window.addEventListener("storage", (e) => { if (e.key === demoKey) fire(); });
@@ -167,6 +168,19 @@ window.GameState = (function () {
       });
     },
 
+    // Mission Control's answer to one of the ending questions (ENDING.outcomes in config.js).
+    setEnding(key, value) {
+      return init().then(() => {
+        if (isDemo) {
+          const s = readDemo();
+          s.ending = Object.assign({}, s.ending, { [key]: value || null });
+          writeDemo(s);
+        } else {
+          return ref.child("ending/" + key).set(value || null);
+        }
+      });
+    },
+
     setWarped() {
       return init().then(() => {
         if (isDemo) {
@@ -193,12 +207,12 @@ window.GameState = (function () {
     },
 
     // Raises every alert again, puts the standby alerts back on standby, locks the Ship's Log,
-    // wipes the exam and sends the tablet back to the log-on screen. The ship and crew names are kept.
+    // wipes the exam and the ending choices, and sends the tablet back to the log-on screen. The ship and crew names are kept.
     reset() {
       const resetAt = Date.now();
       return init().then(() => {
         if (isDemo) return writeDemo({ resetAt, names: readDemo().names || null });
-        return ref.update({ cleared: null, warped: null, unlocked: null, raised: null, exam: null, pathogen: null, resetAt });
+        return ref.update({ cleared: null, warped: null, unlocked: null, raised: null, exam: null, pathogen: null, ending: null, resetAt });
       });
     }
   };

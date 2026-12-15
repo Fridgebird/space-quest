@@ -344,7 +344,26 @@ main h2 { font-size: 1.4rem; margin: 0 0 16px; opacity: .92; }
 .end-text { position: absolute; left: 16px; right: 16px; text-align: center; opacity: 0; transition: opacity 1.2s; pointer-events: none; }
 .end-text.show { opacity: 1; }
 #engaging { top: 45%; font-family: var(--crt-face); color: var(--amber); font-size: clamp(1.6rem, 5vw, 2.6rem); text-shadow: 0 0 10px rgba(255,176,59,.7); }
-#endFinal { bottom: 7%; }
+#endFinal { top: 24%; }
+#endFinal.has-photo { top: 7%; }
+#endPhoto { display: block; margin: 18px auto 0; max-width: min(78vw, 640px); max-height: 42vh; object-fit: contain; border: 8px solid #f4f1e8; border-bottom-width: 26px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.7); transform: rotate(-1.5deg); }
+#endPhoto[hidden] { display: none; }
+
+/* The scrolling story: text tipped back into the distance, fading out near the top. */
+.crawl { position: absolute; inset: 0; overflow: hidden; perspective: 380px; opacity: 0; transition: opacity 1.5s; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%); mask-image: linear-gradient(to bottom, transparent 0%, #000 32%); }
+.crawl.show { opacity: 1; }
+.crawl-tilt { position: absolute; top: 0; bottom: 0; left: 50%; width: min(88vw, 720px); transform: translateX(-50%) rotateX(24deg); transform-origin: 50% 100%; }
+.crawl-text { position: absolute; top: 100%; left: 0; right: 0; color: #ffd36a; font-family: var(--body-face, "Barlow Condensed"), "Arial Narrow", sans-serif;
+  font-weight: 600; font-size: clamp(1.35rem, 3.6vw, 2.3rem); line-height: 1.35; text-align: justify; text-shadow: 0 0 6px #000, 0 0 14px #000, 0 2px 2px #000; will-change: transform; }
+.crawl-text p { margin: 0 0 1em; }
+.crawl-episode { text-align: center; letter-spacing: .25em; text-transform: uppercase; margin-bottom: .2em !important; }
+.crawl-heading { text-align: center; font-family: var(--stencil-face); font-weight: 400; font-size: 1.9em; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 .8em; color: #ffd36a; }
+.crawl-credits-title { text-align: center; font-family: var(--stencil-face); font-weight: 400; font-size: 1.15em; letter-spacing: .08em; text-transform: uppercase; margin: 1.6em 0 .6em; color: #ffd36a; }
+.crawl-credits { display: grid; grid-template-columns: 1fr 1fr; gap: .25em 1em; margin: 0; text-align: left; }
+.crawl-credits dt { text-align: right; opacity: .8; font-weight: 500; }
+.crawl-credits dd { margin: 0; font-weight: 700; }
 #endFinal h2 { color: var(--stencil); font-size: clamp(1.5rem, 5vw, 2.8rem); margin: 0 0 8px; text-shadow: 0 2px 10px #000; }
 #endFinal p { font-family: var(--crt-face); color: var(--amber); font-size: clamp(1.4rem, 3.6vw, 2rem); margin: 0; text-shadow: 0 1px 6px #000; }
 

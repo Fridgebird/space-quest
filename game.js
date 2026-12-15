@@ -23,6 +23,12 @@ if (!reducedMotion) setInterval(() => shuffleLed(leds[Math.floor(Math.random() *
 // Static screens
 $("endTitle").textContent = ENDING.title;
 $("endBody").textContent = ENDING.text;
+if (ENDING.photo) {
+  const photo = $("endPhoto");
+  photo.src = ENDING.photo;
+  photo.hidden = false;
+  $("endFinal").classList.add("has-photo");
+}
 
 const make = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -516,14 +522,188 @@ function autoRaise() {
   });
 }
 
-// Ending: warp streaks, then Earth grows as the ship flies home.
-const WARP_END = 3.6, ARRIVAL = 5.5;
-let warpFrame = null;
+// Ending: warp streaks, a flash, Earth grows as the ship flies home, then Earth sinks to the
+// bottom of the screen while the story of what happened next scrolls up (EndingStory, with
+// Mission Control's choices), and finally the welcome-home screen, with fireworks.
+const WARP_END = 3.6, ARRIVAL = 5.5, CRAWL_AT = WARP_END + ARRIVAL + 1.5, SINK = 3;
+let warpFrame = null, crawlAnim = null, lastState = null;
+
+// ----- Earth: a texture made once from noise, wrapped onto a lit, spinning sphere. -----
+const Earth = (function () {
+  const TW = 512, TH = 256, D = 512;
+  let land = null, cloud = null, city = null, disc = null, img = null, cv = null, cx2 = null;
+
+  // Smooth 3D value noise, so the map has no seam where the edges meet.
+  function hash(x, y, z, seed) {
+    let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177) ^ Math.imul(seed, 1597334677);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  }
+  function noise(x, y, z, seed) {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+    const s = (t) => t * t * (3 - 2 * t);
+    const fx = s(x - xi), fy = s(y - yi), fz = s(z - zi);
+    const L = (a, b, t) => a + (b - a) * t;
+    const c = (dx, dy, dz) => hash(xi + dx, yi + dy, zi + dz, seed);
+    return L(L(L(c(0, 0, 0), c(1, 0, 0), fx), L(c(0, 1, 0), c(1, 1, 0), fx), fy),
+             L(L(c(0, 0, 1), c(1, 0, 1), fx), L(c(0, 1, 1), c(1, 1, 1), fx), fy), fz);
+  }
+  function fbm(x, y, z, seed, oct) {
+    let sum = 0, amp = .5, f = 1;
+    for (let o = 0; o < oct; o++) { sum += amp * noise(x * f, y * f, z * f, seed + o); amp *= .5; f *= 2; }
+    return sum;
+  }
+
+  function build() {
+    if (land) return;
+    const N = TW * TH, height = new Float32Array(N), detail = new Float32Array(N), cl = new Float32Array(N), lats = new Float32Array(N);
+    for (let j = 0; j < TH; j++) {
+      const lat = (.5 - (j + .5) / TH) * Math.PI;
+      for (let i = 0; i < TW; i++) {
+        const lon = (i + .5) / TW * Math.PI * 2, k = j * TW + i;
+        const x = Math.cos(lat) * Math.cos(lon), y = Math.sin(lat), z = Math.cos(lat) * Math.sin(lon);
+        height[k] = fbm(x * 1.7 + 5, y * 1.7, z * 1.7, 11, 6);
+        detail[k] = fbm(x * 6, y * 6, z * 6, 41, 3);
+        cl[k] = fbm(x * 2.6, y * 5.2, z * 2.6, 77, 5);
+        lats[k] = Math.abs(lat) * 180 / Math.PI;
+      }
+    }
+    // About 30% land.
+    const sorted = Array.from(height).sort((a, b) => a - b), sea = sorted[Math.floor(N * .7)], top = sorted[N - 1];
+    land = new Uint8ClampedArray(N * 3); cloud = new Uint8ClampedArray(N); city = new Uint8ClampedArray(N);
+    for (let k = 0; k < N; k++) {
+      const h = height[k], lat = lats[k], d = detail[k], up = (h - sea) / (top - sea);
+      let r, g, b;
+      if (h < sea) {
+        const depth = Math.min((sea - h) / .12, 1);                       // shallow near the coast
+        r = 20 + 30 * (1 - depth); g = 70 + 70 * (1 - depth); b = 150 + 60 * (1 - depth);
+      } else {
+        const dry = lat > 12 && lat < 35 && d > .48;                       // deserts in the subtropics
+        if (dry) { r = 196; g = 168; b = 112; }
+        else if (up > .55) { r = 120; g = 108; b = 86; }                   // mountains
+        else { r = 52 + 40 * d; g = 110 + 30 * d; b = 50; }                // forest and grass
+        if (Math.random() < .035 && lat < 60) city[k] = 1;                 // city lights for the night side
+      }
+      const ice = lat > 72 + 8 * (d - .5) * 2 || (lat > 62 && h > sea && up > .45);
+      if (ice) { r = 236; g = 244; b = 250; }
+      land[k * 3] = r; land[k * 3 + 1] = g; land[k * 3 + 2] = b;
+      cloud[k] = Math.max(0, Math.min(255, (cl[k] - .52) / .2 * 255));
+    }
+
+    // The sphere: for each pixel, where it lands on the map and how much sunlight it gets.
+    const tilt = -14 * Math.PI / 180, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const Lx = -.55, Ly = .42, Lz = .72, Ll = Math.hypot(Lx, Ly, Lz);
+    const idx = [], row = [], col = [], light = [], rim = [], edge = [];
+    for (let py = 0; py < D; py++) for (let px = 0; px < D; px++) {
+      const nx = (px + .5 - D / 2) / (D / 2), ny = -(py + .5 - D / 2) / (D / 2), rr = nx * nx + ny * ny;
+      if (rr > 1) continue;
+      const nz = Math.sqrt(1 - rr);
+      const y = ny * ct + nz * st, z = -ny * st + nz * ct;
+      const lat = Math.asin(Math.max(-1, Math.min(1, y))), lon = Math.atan2(z, nx);
+      idx.push(py * D + px);
+      row.push(Math.min(TH - 1, Math.floor((.5 - lat / Math.PI) * TH)));
+      col.push(((lon / (Math.PI * 2)) + 1) % 1 * TW);
+      light.push((nx * Lx + ny * Ly + nz * Lz) / Ll);
+      rim.push(1 - nz);
+      edge.push(Math.min(1, (1 - Math.sqrt(rr)) * D / 2));
+    }
+    disc = { idx: Int32Array.from(idx), row: Int16Array.from(row), col: Float32Array.from(col),
+      light: Float32Array.from(light), rim: Float32Array.from(rim), edge: Float32Array.from(edge) };
+    cv = document.createElement("canvas"); cv.width = cv.height = D;
+    cx2 = cv.getContext("2d");
+    img = cx2.createImageData(D, D);
+  }
+
+  // Draws Earth at (x, y) with radius r. `spin` is in turns.
+  function draw(ctx, x, y, r, spin) {
+    build();
+    const data = img.data, { idx, row, col, light, rim, edge } = disc, n = idx.length;
+    const s1 = (spin % 1) * TW, s2 = ((spin * 1.3) % 1) * TW;
+    for (let k = 0; k < n; k++) {
+      const rowBase = row[k] * TW;
+      const c1 = rowBase + (((col[k] + s1) | 0) % TW), c2 = rowBase + (((col[k] + s2) | 0) % TW);
+      let R = land[c1 * 3], G = land[c1 * 3 + 1], B = land[c1 * 3 + 2];
+      const a = cloud[c2] / 255 * .85;
+      R += (245 - R) * a; G += (248 - G) * a; B += (252 - B) * a;
+      const l = light[k], day = Math.max(0, Math.min(1, (l + .12) / .5));
+      const shade = .06 + .94 * day * (.55 + .45 * Math.max(0, l));
+      R *= shade; G *= shade; B *= shade;
+      if (day < .25 && city[c1] && a < .3) { const glow = (1 - day / .25) * 200; R += glow; G += glow * .75; B += glow * .35; }
+      const halo = Math.pow(rim[k], 3) * (.25 + .75 * day);              // blue haze round the edge
+      R += (110 - R) * halo * .6; G += (175 - G) * halo * .6; B += (255 - B) * halo * .7;
+      const p = idx[k] * 4;
+      data[p] = R; data[p + 1] = G; data[p + 2] = B; data[p + 3] = 255 * edge[k];
+    }
+    cx2.putImageData(img, 0, 0);
+    const glow = ctx.createRadialGradient(x, y, r * .95, x, y, r * 1.18);
+    glow.addColorStop(0, "rgba(110,180,255,.45)");
+    glow.addColorStop(1, "rgba(110,180,255,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.18, 0, Math.PI * 2); ctx.fill();
+    ctx.drawImage(cv, x - r, y - r, r * 2, r * 2);
+  }
+  return { build, draw };
+})();
+// Make the map while the crew are still playing, so the warp doesn't stutter later.
+setTimeout(() => { try { Earth.build(); } catch (e) { /* drawn later instead */ } }, 4000);
+
+// ----- Fireworks over the final screen -----
+const sparks = [];
+let nextBurst = 0;
+function fireworks(ctx, w, h, t, dt) {
+  if (t > nextBurst) {
+    nextBurst = t + .7 + Math.random() * 1.1;
+    const x = w * (.12 + Math.random() * .76), y = h * (.1 + Math.random() * .35);
+    const hue = Math.floor(Math.random() * 360), count = 64;
+    for (let i = 0; i < count; i++) {
+      const a = i / count * Math.PI * 2, v = 110 + Math.random() * 110;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.4 + Math.random() * .6, age: 0, hue });
+    }
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.age += dt;
+    if (s.age > s.life) { sparks.splice(i, 1); continue; }
+    s.vy += 60 * dt; s.vx *= .985; s.vy *= .985;
+    s.x += s.vx * dt; s.y += s.vy * dt;
+    ctx.fillStyle = "hsla(" + s.hue + ",100%," + (60 + 30 * (1 - s.age / s.life)) + "%," + (1 - s.age / s.life) + ")";
+    ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// ----- The scrolling story -----
+function buildCrawl(state) {
+  const st = EndingStory.story(state);
+  const box = $("crawlText");
+  box.innerHTML = "";
+  if (st.episode) box.appendChild(make("p", "crawl-episode", st.episode));
+  if (st.heading) box.appendChild(make("h3", "crawl-heading", st.heading));
+  st.paras.forEach((p) => box.appendChild(make("p", null, p)));
+  if (st.credits.length) {
+    if (st.creditsTitle) box.appendChild(make("h4", "crawl-credits-title", st.creditsTitle));
+    const dl = make("dl", "crawl-credits");
+    st.credits.forEach(([duty, name]) => dl.append(make("dt", null, duty), make("dd", null, name)));
+    box.appendChild(dl);
+  }
+}
+function startCrawl(onDone) {
+  buildCrawl(lastState || { names: null, exam: {}, ending: {} });
+  const crawl = $("crawl"), text = $("crawlText"), tilt = crawl.firstElementChild;
+  crawl.classList.add("show");
+  // Scroll from just below the bottom until the last line has gone over the horizon.
+  const dist = text.offsetHeight + tilt.offsetHeight;
+  const pxPerSec = Math.max(22, tilt.offsetHeight * .03) * (ENDING.crawlSpeed || 1);
+  crawlAnim = text.animate([{ transform: "translateY(0)" }, { transform: "translateY(" + (-dist) + "px)" }],
+    { duration: dist / pxPerSec * 1000, easing: "linear", fill: "forwards" });
+  crawlAnim.onfinish = onDone;
+}
 
 function playEnding(skipToEnd) {
   clearDiag();
   if (warpFrame) cancelAnimationFrame(warpFrame);
+  if (crawlAnim) { crawlAnim.cancel(); crawlAnim = null; }
   $("ending").hidden = false;
+  $("crawl").classList.remove("show");
   const canvas = $("warpCanvas");
   const ctx = canvas.getContext("2d");
   const size = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
@@ -533,19 +713,30 @@ function playEnding(skipToEnd) {
     x: (Math.random() - .5) * 2000, y: (Math.random() - .5) * 2000, z: Math.random() * 1000 + 1
   }));
   const skip = skipToEnd || reducedMotion;
-  const start = performance.now() - (skip ? (WARP_END + ARRIVAL + 1) * 1000 : 0);
-  let last = performance.now();
+  const start = performance.now();
+  let last = performance.now(), phase = skip ? "final" : "warp", finalAt = 0, sinkFrom = 0;
   $("engaging").classList.toggle("show", !skip);
   $("endFinal").classList.toggle("show", skip);
   if (!skip) Sfx.warp();
+
+  const showFinal = (t) => {
+    if (phase === "final") return;
+    phase = "final"; finalAt = t;
+    if (crawlAnim) { crawlAnim.cancel(); crawlAnim = null; }
+    $("crawl").classList.remove("show");
+    $("endFinal").classList.add("show");
+  };
+  // Tap the screen during the story to skip to the end.
+  $("ending").onclick = () => { if (phase === "crawl") showFinal((performance.now() - start) / 1000); };
 
   function frame(now) {
     const t = (now - start) / 1000;
     const dt = Math.min((now - last) / 1000, .05);
     last = now;
     const w = canvas.width, h = canvas.height, cx = w / 2, cy = h * .42;
-    const speed = t < WARP_END ? 60 + Math.pow(t / WARP_END, 3) * 2600 : 40;
-    const streak = t < WARP_END ? Math.min(speed * .05, 160) : 1;
+    const warping = phase === "warp" && t < WARP_END;
+    const speed = warping ? 60 + Math.pow(t / WARP_END, 3) * 2600 : 18;
+    const streak = warping ? Math.min(speed * .05, 160) : 1;
     ctx.fillStyle = "#02030c";
     ctx.fillRect(0, 0, w, h);
     ctx.lineCap = "round";
@@ -554,47 +745,50 @@ function playEnding(skipToEnd) {
       if (s.z < 1) { s.z = 1000; s.x = (Math.random() - .5) * 2000; s.y = (Math.random() - .5) * 2000; }
       const sx = cx + s.x / s.z * 300, sy = cy + s.y / s.z * 300;
       const px = cx + s.x / (s.z + streak) * 300, py = cy + s.y / (s.z + streak) * 300;
-      ctx.strokeStyle = t < WARP_END ? "#bfefff" : "#ffffff";
-      ctx.lineWidth = t < WARP_END ? 1.6 : 1.3;
+      ctx.strokeStyle = warping ? "#bfefff" : "#ffffff";
+      ctx.lineWidth = warping ? 1.6 : 1.3;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(sx + .1, sy); ctx.stroke();
     });
     if (t >= WARP_END - .4 && $("engaging").classList.contains("show")) $("engaging").classList.remove("show");
-    if (t >= WARP_END) {
+
+    // Where Earth is: growing in the middle, then sunk to the bottom as a horizon.
+    const m = Math.min(w, h), rMid = m * .32, rLow = m * .62, yLow = h + rLow * .58;
+    let ex = cx, ey = cy, er = 0;
+    if (phase === "warp" && t >= WARP_END) {
       const e = Math.min((t - WARP_END) / ARRIVAL, 1);
-      drawEarth(ctx, cx, cy, Math.min(w, h) * (.02 + .3 * (1 - Math.pow(1 - e, 3))));
-      if (e < 1) drawShip(ctx, cx, h * .95 + (cy - h * .95) * e, 70 * (1 - e) + 3);
-      if (e >= 1) $("endFinal").classList.add("show");
+      er = m * (.02 + .3 * (1 - Math.pow(1 - e, 3)));
+      if (t >= CRAWL_AT) {
+        phase = "crawl"; sinkFrom = t;
+        startCrawl(() => showFinal((performance.now() - start) / 1000));
+      }
     }
+    if (phase === "crawl" || phase === "final") {
+      const e = skip ? 1 : Math.min((t - sinkFrom) / SINK, 1), k = e * e * (3 - 2 * e);
+      ey = cy + (yLow - cy) * k; er = rMid + (rLow - rMid) * k;
+    }
+    if (er > 0) {
+      Earth.draw(ctx, ex, ey, er, t * .006 + .3);
+      // Dim Earth under the scrolling story, so the words stay readable.
+      const dim = phase === "crawl" ? Math.min((t - sinkFrom) / SINK, 1) * .5 : phase === "final" ? .35 : 0;
+      if (dim > 0) {
+        ctx.fillStyle = "rgba(2,3,12," + dim + ")";
+        ctx.beginPath(); ctx.arc(ex, ey, er * 1.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (phase === "warp" && t >= WARP_END) {
+      const e = Math.min((t - WARP_END) / ARRIVAL, 1);
+      if (e < 1) drawShip(ctx, cx, h * .95 + (cy - h * .95) * e, 70 * (1 - e) + 3);
+    }
+    if (phase === "final") fireworks(ctx, w, h, t, dt);
+
     const flash = 1 - Math.abs(t - WARP_END) / .35;
-    if (flash > 0) {
+    if (!skip && flash > 0) {
       ctx.fillStyle = "rgba(255,255,255," + flash + ")";
       ctx.fillRect(0, 0, w, h);
     }
     warpFrame = requestAnimationFrame(frame);
   }
   warpFrame = requestAnimationFrame(frame);
-}
-
-function drawEarth(ctx, x, y, r) {
-  const glow = ctx.createRadialGradient(x, y, r * .9, x, y, r * 1.3);
-  glow.addColorStop(0, "rgba(94,190,255,.55)");
-  glow.addColorStop(1, "rgba(94,190,255,0)");
-  ctx.fillStyle = glow;
-  ctx.beginPath(); ctx.arc(x, y, r * 1.3, 0, Math.PI * 2); ctx.fill();
-  ctx.save();
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
-  const sea = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r);
-  sea.addColorStop(0, "#4aa8ff");
-  sea.addColorStop(1, "#0b3a8c");
-  ctx.fillStyle = sea;
-  ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  ctx.fillStyle = "#3fa35c";
-  [[-.35, -.3, .4, .28], [.3, .1, .32, .42], [-.3, .4, .28, .2], [.45, -.5, .22, .14]].forEach(([dx, dy, rx, ry]) => {
-    ctx.beginPath(); ctx.ellipse(x + dx * r, y + dy * r, rx * r, ry * r, .5, 0, Math.PI * 2); ctx.fill();
-  });
-  ctx.fillStyle = "#f4fbff";
-  ctx.beginPath(); ctx.ellipse(x, y - r * .97, r * .5, r * .13, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
 }
 
 function drawShip(ctx, x, y, size) {
@@ -612,11 +806,16 @@ function drawShip(ctx, x, y, size) {
 function hideEnding() {
   if (warpFrame) cancelAnimationFrame(warpFrame);
   warpFrame = null;
+  if (crawlAnim) { crawlAnim.cancel(); crawlAnim = null; }
+  $("crawl").classList.remove("show");
+  $("endFinal").classList.remove("show");
+  $("ending").onclick = null;
   window.onresize = null;
   $("ending").hidden = true;
 }
 
 GameState.subscribe((state) => {
+  lastState = state; // the end story reads the latest names, exam and ending choices
   const fresh = Object.keys(state.cleared).filter((id) => state.cleared[id] && !cleared[id]);
   const freshRaised = Object.keys(state.raised).filter((id) => state.raised[id] && !raised[id] && !state.cleared[id]);
   cleared = state.cleared;

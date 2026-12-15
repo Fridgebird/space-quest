@@ -33,6 +33,16 @@
   .toggle.on { background: #2d3358; color: var(--text); }
   .warp { background: var(--card); border-radius: 14px; padding: 14px; margin: 16px 0 0; text-align: center; font-weight: 700; color: var(--muted); }
   .warp.on { color: var(--cyan); }
+  /* The ending choices */
+  .ending { background: var(--card); border-radius: 14px; padding: 12px; margin: 16px 0 0; border-left: 4px solid var(--cyan); }
+  .ending .t { font-weight: 700; }
+  .ending .r { color: var(--muted); font-size: .8rem; margin-bottom: 4px; }
+  .ending .q { margin-top: 10px; font-weight: 600; }
+  .ending .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ending .opts button { font: inherit; font-weight: 700; min-height: 40px; padding: 6px 12px; border-radius: 10px; border: 1px solid #6a7064; background: #141613; color: var(--muted); cursor: pointer; }
+  .ending .opts button.on { background: #2d3358; color: var(--text); border-color: #8a93c8; }
+  .ending .opts button.on:not(.set)::after { content: " (auto)"; font-weight: 500; color: var(--muted); }
+  .ending .opts button.set { background: var(--cyan); color: #141613; border-color: var(--cyan); }
   .reset { margin-top: 16px; width: 100%; min-height: 48px; font: inherit; padding: 12px; border-radius: 12px; border: 1px solid #4a5280; background: none; color: var(--muted); cursor: pointer; }
   .denied { text-align: center; margin-top: 30vh; color: var(--muted); }
   .status { font-size: .8rem; color: var(--muted); }
@@ -72,7 +82,7 @@
       document.body.appendChild(msg);
     };
     document.body.appendChild(s);
-  })(["config.js", "state.js", "glyphs.js", "exam-marking.js", "admin.js"]);
+  })(["config.js", "state.js", "glyphs.js", "exam-marking.js", "ending-story.js", "admin.js"]);
 </script>
 </body>
 </html>
