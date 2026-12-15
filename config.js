@@ -183,6 +183,9 @@ window.ALERTS = [
 ];
 // The title of the warp core start-up controls screen.
 window.CONTROLS_TITLE = "Warp Core Start-up";
+// A strip of masking tape stuck on the Alerts board, in marker pen. A hint that the crew
+// must shout between rooms. Set to "" to remove it.
+window.ALERTS_NOTE = "Ship-wide intercom system is STILL broken, guys!";
 
 // 9) The status board on the Alerts screen. Lights are shown in this order: an
 //    `{ alert: "<id>" }` entry is that alert's light; every other entry is a ship system

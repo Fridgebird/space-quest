@@ -208,6 +208,12 @@ const isActive = (a) => isAlert(a) && !onStandby(a) && !cleared[a.id];
 const titleOf = (item) => (onStandby(item) && item.standbyTitle) || (isAlert(item) && cleared[item.id] && item.clearedTitle) || item.title;
 const boardItems = SYSTEMS.map((s) => (s.alert ? ALERTS.find((a) => a.id === s.alert) : s)).filter(Boolean);
 ALERTS.forEach((a) => { if (boardItems.indexOf(a) < 0) boardItems.push(a); });
+// The masking-tape note stuck on the board (ALERTS_NOTE in config.js).
+if (window.ALERTS_NOTE) {
+  const note = make("div", "board-note");
+  note.appendChild(make("span", "plate-note", ALERTS_NOTE));
+  document.querySelector("#view-alerts .board").prepend(note);
+}
 const lightEls = new Map();
 let selected = null; // the light whose details are on the monitor
 boardItems.forEach((item) => {
