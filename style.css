@@ -350,6 +350,14 @@ main h2 { font-size: 1.4rem; margin: 0 0 16px; opacity: .92; }
   box-shadow: 0 8px 30px rgba(0,0,0,.7); transform: rotate(-1.5deg); }
 #endPhoto[hidden] { display: none; }
 
+/* ?photo: choosing the party photo on this tablet */
+.photo-setup { position: fixed; inset: 0; z-index: 30; overflow: auto; padding: 24px; background: #141613; color: #e6e0cc; text-align: center; }
+.photo-setup img { display: block; margin: 16px auto; max-width: min(90vw, 560px); max-height: 50vh; border: 6px solid #f4f1e8; }
+.photo-setup img[hidden] { display: none; }
+.photo-setup input { display: block; margin: 16px auto; font-size: 1.1rem; }
+.photo-msg { min-height: 1.4em; color: var(--amber); }
+.photo-actions { display: flex; gap: 14px; justify-content: center; margin-top: 12px; }
+
 /* The scrolling story: text tipped back into the distance, fading out near the top. */
 .crawl { position: absolute; inset: 0; overflow: hidden; perspective: 380px; opacity: 0; transition: opacity 1.5s; pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32%); mask-image: linear-gradient(to bottom, transparent 0%, #000 32%); }

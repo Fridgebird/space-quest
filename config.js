@@ -86,8 +86,9 @@ window.ENDING = {
   // The final screen
   title: "Welcome home, crew",
   text: "Docked at Peebles Space Dock, just in time for the Star Corps Xmas Party.",
-  // OPTIONAL: a photo for the final screen, e.g. "party.jpg" uploaded next to index.html.
-  // It's on the public website once uploaded, so anyone with the link could see it.
+  // The party photo for the final screen is chosen on the tablet itself and never uploaded:
+  // open the game with ?photo on the end of the address (…/space-quest/?photo).
+  // (You could instead put a file name here, but files here are on the public website.)
   photo: "",
 
   // The scrolling story

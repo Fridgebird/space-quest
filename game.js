@@ -23,12 +23,6 @@ if (!reducedMotion) setInterval(() => shuffleLed(leds[Math.floor(Math.random() *
 // Static screens
 $("endTitle").textContent = ENDING.title;
 $("endBody").textContent = ENDING.text;
-if (ENDING.photo) {
-  const photo = $("endPhoto");
-  photo.src = ENDING.photo;
-  photo.hidden = false;
-  $("endFinal").classList.add("has-photo");
-}
 
 const make = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -36,6 +30,66 @@ const make = (tag, cls, text) => {
   if (text != null) e.textContent = text;
   return e;
 };
+
+// The party photo for the final screen. It's kept on this tablet only (never uploaded):
+// open the game with ?photo on the end of the address to choose or remove it.
+const PHOTO_KEY = "quest-photo:" + GAME_ID;
+function showEndPhoto() {
+  const src = store.get(PHOTO_KEY) || ENDING.photo || "";
+  const photo = $("endPhoto");
+  photo.hidden = !src;
+  if (src) photo.src = src; else photo.removeAttribute("src");
+  $("endFinal").classList.toggle("has-photo", !!src);
+}
+showEndPhoto();
+if (new URLSearchParams(location.search).has("photo")) {
+  const panel = make("div", "photo-setup");
+  panel.append(make("h2", null, "Party photo"),
+    make("p", null, "Shown on the final screen after the warp. It stays on this tablet only and is never uploaded."));
+  const preview = make("img");
+  const pick = make("input");
+  pick.type = "file"; pick.accept = "image/*";
+  const msg = make("p", "photo-msg");
+  const remove = make("button", "key", "Remove photo");
+  const done = make("button", "btn", "Done");
+  const refresh = () => {
+    const src = store.get(PHOTO_KEY);
+    preview.hidden = !src;
+    if (src) preview.src = src;
+    remove.hidden = !src;
+    showEndPhoto();
+  };
+  // Shrink the picture so it fits in the tablet's storage.
+  pick.addEventListener("change", () => {
+    const file = pick.files && pick.files[0];
+    if (!file) return;
+    msg.textContent = "Saving…";
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      try {
+        localStorage.setItem(PHOTO_KEY, c.toDataURL("image/jpeg", .85));
+        msg.textContent = "✓ Saved on this tablet.";
+      } catch (e) {
+        msg.textContent = "⚠ Too big to save. Try a smaller photo.";
+      }
+      refresh();
+    };
+    img.onerror = () => { msg.textContent = "⚠ Couldn't read that picture."; };
+    img.src = URL.createObjectURL(file);
+  });
+  remove.addEventListener("click", () => { store.remove(PHOTO_KEY); msg.textContent = "Photo removed."; refresh(); });
+  done.addEventListener("click", () => { location.href = location.pathname; });
+  const row = make("div", "photo-actions");
+  row.append(remove, done);
+  panel.append(preview, pick, msg, row);
+  document.body.appendChild(panel);
+  refresh();
+}
 
 // Ship and crew names come from Mission Control (state.names); until then the
 // placeholders in config.js are shown.
