@@ -218,7 +218,7 @@ window.ALERTS = [
     standby: true, bioscan: true, klaxon: true,
     standbyText: ["Air conditioning filters clear. No pathogens detected."],
     instructions: ["Andromeda strain detected in the air conditioning system. One crew member is infected.",
-      "Medical officer: use the bio-scan to identify the infected crew member, isolate them in sick bay and administer the antidote."],
+      "Medical officer: use the bio-scan to identify the infected crew member, isolate them in Quarantine and administer the antidote."],
     clearedText: "Andromeda strain eradicated. Patient recovering."
   },
   {
