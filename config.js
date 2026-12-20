@@ -198,7 +198,7 @@ window.ALERTS = [
     id: "navicom", title: "Navicom destination not set", clearedTitle: "Navicom destination set",
     instructions: ["Plot a course using the astronavigation charts, then enter the course code below."],
     clearedText: "Destination set: Earth. Course plotted.",
-    code: "2626"
+    code: "THX1138"
   },
   {
     id: "bio-sensors", title: "Ship-wide bio sensors offline", clearedTitle: "Ship-wide bio sensors",
