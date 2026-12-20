@@ -288,7 +288,7 @@ window.SHIP_LOG = {
     ["2626-12-22 03:16", "AUTO: Intruder alarm, stasis bay. (412th time.)"],
     ["2626-12-22 03:17", "AUTO: Bio sensor array shut down. User: UNIT #ZX29B. Reason given: \"Too noisy.\""],
     ["2626-12-22 11:40", "AUTO: Stasis pod lids polished by Unit #ZX29B. Pod lids now 340% shinier than regulation. Crew may need sunglasses on revival."],
-    ["2626-12-23 00:15", "AUTO: Unit #ZX29B has watched holo-films 1 to 13. Tape 14 found chewed by something."],
+    ["2626-12-23 00:15", "AUTO: Unit #ZX29B has watched holo-films 1 to 14. Tape 15 found chewed by something."],
     ["2626-12-23 03:29", "CCTV CAM 4, ENGINEERING: Unit #ZX29B polishing the warp drive control desk, ready for arrival at Earth. Bucket of cleaning fluid placed on the desk."],
     ["2626-12-23 03:41", "AUTO: Liquid detected on warp drive control desk. Emergency drop from hyperwarp."],
     ["2626-12-23 03:41", "AUTO: Navicom course cleared automatically."],
@@ -364,13 +364,14 @@ window.STAR_CORPS = {
       "5. The Christmas Angel",
       "6. Revenge of the Toaster Droid",
       "7. Four Weddings and a Black Hole",
-      "8. Lost in Space, Again (a documentary)",
-      "9. Brief Encounter with a Comet",
-      "10. My Captain Is a Robot (cert. U)",
-      "11. The Curry That Ate Deck 7",
-      "12. Escape from the Officers' Mess",
-      "13. Warp Core Maintenance: The Musical",
-      "Tapes 14 to 212 have been chewed by something."
+      "8. THX 1138 (vintage, 1971)",
+      "9. Lost in Space, Again (a documentary)",
+      "10. Brief Encounter with a Comet",
+      "11. My Captain Is a Robot (cert. U)",
+      "12. The Curry That Ate Deck 7",
+      "13. Escape from the Officers' Mess",
+      "14. Warp Core Maintenance: The Musical",
+      "Tapes 15 to 212 have been chewed by something."
     ] }
   ]
 };
