@@ -306,7 +306,7 @@ main h2 { font-size: 1.4rem; margin: 0 0 16px; opacity: .92; }
   flex: 1 1 200px; min-width: 0; font-family: var(--crt-face); font-size: 2rem; letter-spacing: .3em; text-align: center; padding: 8px 12px;
   color: var(--led); background: #160505; border: 1px solid #000; border-radius: 3px; box-shadow: inset 0 2px 8px #000; text-shadow: 0 0 6px rgba(255,75,35,.8);
 }
-#codeInput::placeholder { color: #5a1a10; letter-spacing: .1em; }
+#codeInput::placeholder { color: #b0503a; letter-spacing: .1em; text-shadow: none; opacity: 1; }
 #codeError { color: #ff8a7a; font-family: var(--crt-face); font-size: 1.5rem; margin-top: 10px; }
 #codeError:empty { display: none; }
 .shake { animation: shake .4s; }

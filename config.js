@@ -196,7 +196,8 @@ window.ALERTS = [
   },
   {
     id: "navicom", title: "Navicom destination not set", clearedTitle: "Navicom destination set",
-    instructions: ["Plot a course using the astronavigation charts, then enter the course code below."],
+    instructions: ["The ship has dropped out of hyperwarp and the previous Navicom destination has been automatically cleared.",
+      "Plot a course using the astronavigation charts, then enter the course code below."],
     clearedText: "Destination set: Earth. Course plotted.",
     code: "THX1138"
   },
