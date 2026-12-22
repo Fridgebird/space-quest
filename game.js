@@ -698,8 +698,92 @@ const Earth = (function () {
   }
   return { build, draw };
 })();
+// ----- The ship: a JMC cargo hauler seen from behind and above, flying away from us. -----
+// Painted once onto its own canvas, then only scaled each frame, to go easy on slow tablets.
+const Ship = (function () {
+  const W = 400, H = 480;
+  let hull = null, glow = null;
+
+  function build() {
+    if (hull) return;
+    hull = document.createElement("canvas"); hull.width = W; hull.height = H;
+    const c = hull.getContext("2d");
+    // x runs from -1 (left) to 1 (right), v from 0 (nose) to 1 (stern). The nose is further away, so narrower.
+    const P = (x, v) => [W / 2 + x * 185 * (.55 + .45 * v), 24 + 356 * Math.pow(v, 1.15)];
+    const poly = (pts, fill, line) => {
+      c.beginPath();
+      pts.forEach((p, i) => { const q = P(p[0], p[1]); if (i) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
+      c.closePath(); c.fillStyle = fill; c.fill();
+      if (line) { c.strokeStyle = line; c.lineWidth = 2; c.stroke(); }
+    };
+    const quad = (x1, x2, v1, v2, fill, line) => poly([[x1, v1], [x2, v1], [x2, v2], [x1, v2]], fill, line);
+
+    // Spine and cross-beams
+    quad(-.1, .1, .16, .82, "#59646b", "#262d31");
+    [.25, .43, .61, .77].forEach((v) => quad(-.66, .66, v - .012, v + .012, "#444d53"));
+    // Six cargo containers, ribbed, with a lit edge on the left and a shaded one on the right
+    const colours = [["#b5532f", "#2f7f86"], ["#d09a34", "#a8452f"], ["#35727a", "#c78f2d"]];
+    colours.forEach((pair, r) => pair.forEach((col, s) => {
+      const x1 = s ? .13 : -.67, x2 = x1 + .54, v1 = .255 + r * .18, v2 = v1 + .158;
+      quad(x1, x2, v1, v2, col, "#1d2326");
+      for (let i = 1; i < 9; i++) quad(x1 + .06 * i, x1 + .06 * i + .018, v1 + .008, v2 - .008, "rgba(0,0,0,.2)");
+      quad(x1, x1 + .035, v1, v2, "rgba(255,255,255,.35)");
+      quad(x2 - .05, x2, v1, v2, "rgba(0,0,0,.35)");
+    }));
+    // Command module at the nose, with a lit cabin window and an aerial
+    c.strokeStyle = "#aab6bb"; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(...P(.13, .06)); c.lineTo(...P(.3, -.0)); c.stroke();
+    poly([[-.13, 0], [.13, 0], [.3, .08], [.3, .2], [.18, .235], [-.18, .235], [-.3, .2], [-.3, .08]], "#d5dcdc", "#30393e");
+    poly([[0, 0], [.13, 0], [.3, .08], [.3, .2], [.18, .235], [0, .235]], "rgba(20,35,45,.25)");
+    poly([[-.12, .035], [.12, .035], [.19, .085], [-.19, .085]], "#ffe08a", "#30393e");
+    quad(-.2, .2, .14, .165, "#c8472b");
+    // Engine block: top deck, hazard stripes, then the stern facing us
+    poly([[-.5, .79], [.5, .79], [.78, .85], [.78, .97], [-.78, .97], [-.78, .85]], "#8b979c", "#262d31");
+    poly([[0, .79], [.5, .79], [.78, .85], [.78, .97], [0, .97]], "rgba(15,25,32,.2)");
+    for (let i = 0; i < 13; i++) quad(-.78 + i * .12, -.78 + i * .12 + .06, .945, .97, i % 2 ? "#1d2326" : "#e0b43a");
+    c.fillStyle = "#1d2b2f"; c.font = "bold 30px 'Arial Black', Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText("JMC", W / 2, P(0, .895)[1]);
+    const L = P(-.78, .97), R = P(.78, .97);
+    c.fillStyle = "#3c464c"; c.strokeStyle = "#171c1f"; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(L[0], L[1]); c.lineTo(R[0], R[1]); c.lineTo(R[0] - 14, R[1] + 66); c.lineTo(L[0] + 14, L[1] + 66); c.closePath(); c.fill(); c.stroke();
+    // Three engines
+    ENGINES.forEach(([x, y, r]) => {
+      c.fillStyle = "#14191c"; c.beginPath(); c.arc(x, y, r + 5, 0, Math.PI * 2); c.fill();
+      const g = c.createRadialGradient(x, y, 1, x, y, r);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(.45, "#a9ecff"); g.addColorStop(1, "#2a86d8");
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    });
+
+    glow = document.createElement("canvas"); glow.width = glow.height = 128;
+    const gc = glow.getContext("2d"), gg = gc.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gg.addColorStop(0, "rgba(190,240,255,.95)"); gg.addColorStop(.35, "rgba(80,170,255,.45)"); gg.addColorStop(1, "rgba(40,110,255,0)");
+    gc.fillStyle = gg; gc.fillRect(0, 0, 128, 128);
+  }
+  const ENGINES = [[106, 400, 21], [200, 402, 25], [294, 400, 21]];
+
+  // Draws the ship centred on (x, y), `width` pixels across. t makes the engines flicker.
+  function draw(ctx, x, y, width, t) {
+    build();
+    const k = width / W;
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-W / 2, -H / 2);
+    ctx.drawImage(hull, 0, 0);
+    ctx.globalCompositeOperation = "lighter";
+    ENGINES.forEach(([ex, ey, r], i) => {
+      const g = r * (3.1 + .35 * Math.sin(t * 31 + i * 2));
+      ctx.drawImage(glow, ex - g, ey - g, g * 2, g * 2);
+    });
+    // Wing-tip lights: red to port, green to starboard
+    if (t % 1 < .5) [[64, "#ff4030"], [336, "#40ff70"]].forEach(([lx, col]) => {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lx, 334, 7, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+  return { build, draw };
+})();
+
 // Make the map while the crew are still playing, so the warp doesn't stutter later.
-setTimeout(() => { try { Earth.build(); } catch (e) { /* drawn later instead */ } }, 4000);
+setTimeout(() => { try { Earth.build(); Ship.build(); } catch (e) { /* drawn later instead */ } }, 4000);
 
 // ----- Fireworks over the final screen -----
 const sparks = [];
@@ -831,7 +915,13 @@ function playEnding(skipToEnd) {
     }
     if (phase === "warp" && t >= WARP_END) {
       const e = Math.min((t - WARP_END) / ARRIVAL, 1);
-      if (e < 1) drawShip(ctx, cx, h * .95 + (cy - h * .95) * e, 70 * (1 - e) + 3);
+      // Starts big and close, and shrinks quickly at first, as something flying away does.
+      if (e < 1) {
+        const near = Math.pow(1 - e, 2.2), wide = m * .46 * near + 4;
+        ctx.globalAlpha = Math.min(1, (1 - e) * 8);
+        Ship.draw(ctx, cx + Math.sin(e * Math.PI) * m * .07, cy + (h * .8 - cy) * near, wide, t);
+        ctx.globalAlpha = 1;
+      }
     }
     if (phase === "final") fireworks(ctx, w, h, t, dt);
 
@@ -843,18 +933,6 @@ function playEnding(skipToEnd) {
     warpFrame = requestAnimationFrame(frame);
   }
   warpFrame = requestAnimationFrame(frame);
-}
-
-function drawShip(ctx, x, y, size) {
-  ctx.fillStyle = "#ffb347";
-  ctx.beginPath(); ctx.ellipse(x, y + size * .62, size * .14, size * .34, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#dfe7ff";
-  ctx.beginPath();
-  ctx.moveTo(x, y - size * .6);
-  ctx.lineTo(x + size * .42, y + size * .5);
-  ctx.lineTo(x, y + size * .3);
-  ctx.lineTo(x - size * .42, y + size * .5);
-  ctx.closePath(); ctx.fill();
 }
 
 function hideEnding() {

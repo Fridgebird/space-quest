@@ -114,7 +114,7 @@ window.ENDING = {
         { value: "undiscovered", label: "Never found", text: "Nobody noticed that one of the crew had never been on the crew manifest. At Peebles Space Dock, the Earth Port Authority quietly led {stowaway} away for questioning, exactly as Star Corps procedure required." },
         { value: "ignored", label: "Found, not dealt with", text: "The crew found the stowaway but could not bring themselves to follow Directive 1066. Captain {captain} now faces a court-martial, postponed until after the party. In the meantime, {stowaway} has been given a job in the galley. Mostly curry." },
         { value: "ejected", label: "Ejected", text: "Under Directive 1066, {stowaway} was ejected through the airlock. They were picked up two days later by a passing ice-cream van, and are said to be considering legal action." },
-        { value: "enlisted", label: "Enlisted", text: "Ensign {stowaway}, who stowed away on Mongo, passed the Star Corps Entrance Exam and was enlisted under Directive 8810. Their first official duty was carrying the trifle." }
+        { value: "enlisted", label: "Enlisted", text: "Ensign {stowaway}, who stowed away on Mongo, passed the Star Corps Entrance Exam and was enlisted under Directive 8810. Their first official duty was carrying the trifle at the Star Corps Xmas Party." }
       ] },
     { key: "kibbles", question: "Did the crew work out where the kibbles came from?",
       options: [
