@@ -783,13 +783,14 @@ const Ship = (function () {
 })();
 
 // Make the map while the crew are still playing, so the warp doesn't stutter later.
-setTimeout(() => { try { Earth.build(); Ship.build(); } catch (e) { /* drawn later instead */ } }, 4000);
+setTimeout(() => { try { Earth.build(); Ship.build(); Music.prepare(); } catch (e) { /* drawn later instead */ } }, 4000);
 
 // ----- Fireworks over the final screen -----
 const sparks = [];
 let nextBurst = 0;
-function fireworks(ctx, w, h, t, dt) {
+function fireworks(ctx, w, h, t, dt, loud) {
   if (t > nextBurst) {
+    if (loud) Sfx.firework();
     nextBurst = t + .7 + Math.random() * 1.1;
     const x = w * (.12 + Math.random() * .76), y = h * (.1 + Math.random() * .35);
     const hue = Math.floor(Math.random() * 360), count = 64;
@@ -855,7 +856,11 @@ function playEnding(skipToEnd) {
   let last = performance.now(), phase = skip ? "final" : "warp", finalAt = 0, sinkFrom = 0;
   $("engaging").classList.toggle("show", !skip);
   $("endFinal").classList.toggle("show", skip);
+  Music.stop();
+  nextBurst = 0;
   if (!skip) Sfx.warp();
+  else if (!skipToEnd) Music.play("finale");
+  let fanfared = skip;
 
   const showFinal = (t) => {
     if (phase === "final") return;
@@ -863,6 +868,7 @@ function playEnding(skipToEnd) {
     if (crawlAnim) { crawlAnim.cancel(); crawlAnim = null; }
     $("crawl").classList.remove("show");
     $("endFinal").classList.add("show");
+    Music.change("finale");
   };
   // Tap the screen during the story to skip to the end.
   $("ending").onclick = () => { if (phase === "crawl") showFinal((performance.now() - start) / 1000); };
@@ -889,6 +895,8 @@ function playEnding(skipToEnd) {
     });
     if (t >= WARP_END - .4 && $("engaging").classList.contains("show")) $("engaging").classList.remove("show");
 
+    if (!fanfared && t >= WARP_END) { fanfared = true; Music.play("fanfare"); }
+
     // Where Earth is: growing in the middle, then sunk to the bottom as a horizon.
     const m = Math.min(w, h), rMid = m * .32, rLow = m * .62, yLow = h + rLow * .58;
     let ex = cx, ey = cy, er = 0;
@@ -897,6 +905,7 @@ function playEnding(skipToEnd) {
       er = m * (.02 + .3 * (1 - Math.pow(1 - e, 3)));
       if (t >= CRAWL_AT) {
         phase = "crawl"; sinkFrom = t;
+        Music.play("theme");
         startCrawl(() => showFinal((performance.now() - start) / 1000));
       }
     }
@@ -923,7 +932,8 @@ function playEnding(skipToEnd) {
         ctx.globalAlpha = 1;
       }
     }
-    if (phase === "final") fireworks(ctx, w, h, t, dt);
+    // The bangs stop after a minute, so people can talk over the final screen.
+    if (phase === "final") fireworks(ctx, w, h, t, dt, !skipToEnd && t - finalAt < 60);
 
     const flash = 1 - Math.abs(t - WARP_END) / .35;
     if (!skip && flash > 0) {
@@ -942,6 +952,7 @@ function hideEnding() {
   $("crawl").classList.remove("show");
   $("endFinal").classList.remove("show");
   $("ending").onclick = null;
+  Music.stop();
   window.onresize = null;
   $("ending").hidden = true;
 }
