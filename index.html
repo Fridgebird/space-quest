@@ -71,6 +71,10 @@
         <div class="crt diag-screen" id="diagScreen" aria-live="polite"></div>
         <div class="diag-controls" id="diagControls">
           <button class="btn" id="openControls" hidden>Open warp core controls</button>
+          <div class="override" id="overridePanel" hidden>
+            <button class="btn" id="overrideBtn"></button>
+            <button class="key" id="overrideBack">Go back</button>
+          </div>
           <form id="codeForm" autocomplete="off" hidden>
             <input id="codeInput" aria-label="Enter code" placeholder="Enter code" autocapitalize="characters" autocorrect="off" spellcheck="false">
             <button class="btn" type="submit">Submit</button>

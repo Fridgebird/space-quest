@@ -264,7 +264,17 @@ $("logonBtn").addEventListener("click", () => {
 const isAlert = (item) => ALERTS.indexOf(item) >= 0;
 // A standby alert is an unlit light until it's raised (or you clear it anyway).
 const onStandby = (a) => !!(a && a.standby && !raised[a.id] && !cleared[a.id]);
-const isActive = (a) => isAlert(a) && !onStandby(a) && !cleared[a.id];
+// An alert the crew have overridden stays on the board in amber, but no longer holds up the warp drive.
+let overrides = {}, askOverride = false;
+const isOverridden = (a) => !!(a && a.override && overrides[a.id] && !onStandby(a) && !cleared[a.id]);
+const isActive = (a) => isAlert(a) && !onStandby(a) && !cleared[a.id] && !isOverridden(a);
+// About to be raised automatically, a few seconds after the alert that sets it off is cleared.
+const isPending = (a) => !!(a.raisedBy && cleared[a.raisedBy] && onStandby(a));
+// The alert to decide on, if it's the only thing holding up the warp drive.
+function overridable() {
+  const active = ALERTS.filter(isActive);
+  return active.length === 1 && active[0].override && !ALERTS.some(isPending) ? active[0] : null;
+}
 const titleOf = (item) => (onStandby(item) && item.standbyTitle) || (isAlert(item) && cleared[item.id] && item.clearedTitle) || item.title;
 const boardItems = SYSTEMS.map((s) => (s.alert ? ALERTS.find((a) => a.id === s.alert) : s)).filter(Boolean);
 ALERTS.forEach((a) => { if (boardItems.indexOf(a) < 0) boardItems.push(a); });
@@ -297,6 +307,7 @@ function selectItem(item) {
   $("codeError").textContent = "";
   $("codeInput").value = "";
   wireSelected = null;
+  askOverride = false;
   renderDiag(true);
   // Bring the monitor into view if it's below the bottom of the screen.
   const box = $("diagScreen").getBoundingClientRect();
@@ -310,19 +321,30 @@ let diagShown = null, diagTimer = null;
 function renderDiag(fresh) {
   const item = selected, a = openAlert;
   const isCleared = a ? !!cleared[a.id] || onStandby(a) : true;
+  const held = isOverridden(a), offer = !!a && overridable() === a;
+  if (!offer) askOverride = false;
   let lines;
   if (!item) {
-    const active = ALERTS.filter(isActive).length;
+    const active = ALERTS.filter(isActive).length, over = ALERTS.filter(isOverridden).length;
     lines = [["dos-cmd", "C:\\JMC> STATUS"],
-      ["", active ? active + (active === 1 ? " ALERT" : " ALERTS") + " ACTIVE. WARP DRIVE OFFLINE." : "ALL SYSTEMS NOMINAL. WARP DRIVE READY."],
+      ["", active ? active + (active === 1 ? " ALERT" : " ALERTS") + " ACTIVE. WARP DRIVE " + (coreDown() ? "OFFLINE." : "ON HOLD.")
+        : ALERTS.some(isPending) ? "SCANNING SHIP. PLEASE WAIT."
+        : over ? over + (over === 1 ? " ALERT" : " ALERTS") + " OVERRIDDEN. WARP DRIVE READY." : "ALL SYSTEMS NOMINAL. WARP DRIVE READY."],
       ["", "Press the button beside a light for details."]];
   } else if (onStandby(a)) {
     lines = [["dos-cmd", "C:\\JMC> DIAG " + titleOf(item).toUpperCase()], ["diag-status", "STATUS: STANDBY"]]
       .concat(paras(a.standbyText).map((t) => ["", t]));
+  } else if (held) {
+    lines = [["dos-cmd", "C:\\JMC> DIAG " + titleOf(item).toUpperCase()], ["diag-status", "STATUS: OVERRIDDEN"]]
+      .concat(paras(a.override.doneText).map((t) => ["", t]));
+  } else if (askOverride) {
+    lines = [["dos-cmd", "C:\\JMC> OVERRIDE /FORCE"]]
+      .concat(paras(a.override.warning).map((t, i) => [i === 1 ? "diag-status bad" : "", t]));
   } else {
     lines = [["dos-cmd", "C:\\JMC> DIAG " + titleOf(item).toUpperCase()],
       ["diag-status" + (a && !isCleared ? " bad" : ""), "STATUS: " + (a && !isCleared ? "*** ALERT ***" : "NOMINAL")]]
       .concat((a ? (isCleared ? paras(a.clearedText) : paras(a.instructions || a.description)) : paras(item.text)).map((t) => ["", t]));
+    if (offer) lines.push(["", a.override.offer]);
   }
   const key = JSON.stringify(lines);
   if (fresh || key !== diagShown) showLines(lines, diagShown !== null && !reducedMotion);
@@ -331,6 +353,12 @@ function renderDiag(fresh) {
   $("openControls").hidden = !(a && ((a.checklist || a.biosensors) && !isCleared || a.bioscan && !onStandby(a)));
   if (a) $("openControls").textContent = a.bioscan ? "Run bio-scan" : a.biosensors ? "Run diagnostic" : "Open warp core controls";
   $("codeForm").hidden = !(a && a.code && !isCleared);
+  $("overridePanel").hidden = !(offer || held);
+  if (offer || held) {
+    $("overrideBtn").textContent = held ? a.override.withdraw : askOverride ? a.override.confirm : a.override.button;
+    $("overrideBtn").className = held ? "key" : askOverride ? "btn danger" : "btn";
+    $("overrideBack").hidden = !askOverride;
+  }
   renderWiring(a, isCleared);
 }
 function showLines(lines, type) {
@@ -366,6 +394,17 @@ $("openControls").addEventListener("click", () => {
   Sfx.click();
   showView(!openAlert ? "checklist" : openAlert.bioscan ? "bioscan" : openAlert.biosensors ? "biosensors" : "checklist");
 });
+
+// Overriding an alert takes two presses: the first shows the warning, the second does it.
+$("overrideBtn").addEventListener("click", () => {
+  const a = openAlert, held = isOverridden(a);
+  if (!held && overridable() !== a) return;
+  if (!held && !askOverride) { Sfx.buzz(); askOverride = true; renderDiag(true); return; }
+  Sfx.clunk();
+  askOverride = false;
+  GameState.setOverride(a.id, !held).catch(() => { $("status").textContent = "⚠ Could not reach the database"; });
+});
+$("overrideBack").addEventListener("click", () => { Sfx.click(); askOverride = false; renderDiag(true); });
 
 // The medical bio-scan, for the pathogen alert.
 const scanAlert = $("scanRoot") ? ALERTS.find((a) => a.bioscan) : null;
@@ -517,6 +556,9 @@ $("codeForm").addEventListener("submit", (e) => {
   }
 });
 
+// The ship's own systems (warp core, fuel, wiring, course, sensors) are the alerts that don't start on standby.
+const coreDown = () => ALERTS.some((a) => !a.standby && isActive(a));
+
 function render(newlyCleared) {
   let active = 0;
   lightEls.forEach((els, item) => {
@@ -525,7 +567,8 @@ function render(newlyCleared) {
     // Start each newly lit alert part-way through the flash, so they all flash together.
     if (bad && !els.light.classList.contains("bad")) els.light.style.animationDelay = -(Date.now() % 1200) + "ms";
     els.light.classList.toggle("bad", bad);
-    els.light.classList.toggle("ok", !bad && !onStandby(item));
+    els.light.classList.toggle("ok", !bad && !onStandby(item) && !isOverridden(item));
+    els.light.classList.toggle("held", isOverridden(item));
     if (els.light.textContent !== titleOf(item)) els.light.textContent = titleOf(item);
     if (isAlert(item) && newlyCleared.includes(item.id)) {
       els.light.classList.remove("just"); void els.light.offsetWidth; els.light.classList.add("just");
@@ -533,13 +576,20 @@ function render(newlyCleared) {
   });
   $("badge").textContent = active;
   $("badge").hidden = active === 0;
-  $("warpBtn").disabled = active > 0;
-  $("warpBtn").textContent = active > 0
-    ? "WARP OFFLINE: " + active + (active === 1 ? " ALERT ACTIVE" : " ALERTS ACTIVE")
+  const decide = overridable(), scanning = !active && ALERTS.some(isPending);
+  $("warpBtn").disabled = !decide && (active > 0 || scanning);
+  $("warpBtn").classList.toggle("hold", !!decide);
+  $("warpBtn").textContent = decide ? decide.override.holdTitle
+    : active > 0 ? "WARP " + (coreDown() ? "OFFLINE: " : "ON HOLD: ") + active + (active === 1 ? " ALERT ACTIVE" : " ALERTS ACTIVE")
+    : scanning ? "SCANNING SHIP..."
     : "ENGAGE WARP DRIVE";
 }
 
 $("warpBtn").addEventListener("click", () => {
+  // On hold for a decision: show the alert, rather than engaging.
+  const decide = overridable();
+  if (decide) { Sfx.buzz(); selectItem(decide); return; }
+  if (ALERTS.some((a) => isActive(a) || isPending(a))) return;
   GameState.setWarped().catch(() => {
     $("status").textContent = "⚠ Could not reach the database";
   });
@@ -963,6 +1013,7 @@ GameState.subscribe((state) => {
   const freshRaised = Object.keys(state.raised).filter((id) => state.raised[id] && !raised[id] && !state.cleared[id]);
   cleared = state.cleared;
   raised = state.raised;
+  overrides = state.overrides;
   renderNames(state.names, state.exam.passed, state.exam.candidate);
   if ($("corpsRoot")) {
     const crew = (state.names && state.names.crew) || {};

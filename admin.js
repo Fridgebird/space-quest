@@ -15,7 +15,7 @@ if (key !== ADMIN_KEY) {
     '<div class="warp" id="warp"></div>' +
     '<button class="reset" id="reset">Reset game (raise all alerts, standby alerts back on standby, lock the log, wipe the exam and ending choices, back to log-on)</button>';
 
-  let cleared = {}, raised = {};
+  let cleared = {}, raised = {}, overrides = {};
   const rows = {};
   // A standby alert is an unlit light until it's raised (or cleared anyway).
   const onStandby = (a) => !!(a.standby && !raised[a.id] && !cleared[a.id]);
@@ -32,7 +32,7 @@ if (key !== ADMIN_KEY) {
       : a.wiring ? "Crew wire: " + a.wiring.solution.map(([p, q]) => p + "–" + q).join(", ")
       : a.checklist ? "Crew complete the checklist on the tablet"
       : a.biosensors ? "Crew enter the command: " + BIO_SENSORS.command.join(" ")
-      : "You clear this one";
+      : "You clear this one" + (a.override ? ", or the crew can override it once every other alert is cleared" : "");
     const parent = a.raisedBy && ALERTS.find((x) => x.id === a.raisedBy);
     row.querySelector(".r").textContent = !a.standby ? how
       : (parent ? "Raised automatically when \"" + parent.title + "\" is cleared, or raise it now. " : "On standby until you raise it. ") + how;
@@ -60,6 +60,7 @@ if (key !== ADMIN_KEY) {
       const clear = !cleared[a.id];
       if (!clear && !confirm("Raise \"" + a.title + "\" again?")) return;
       if (!clear && a.standby) GameState.setRaised(a.id, true);
+      if (!clear && overrides[a.id]) GameState.setOverride(a.id, false);
       GameState.setCleared(a.id, clear);
     });
     rows[a.id] = { row, btn };
@@ -238,22 +239,29 @@ if (key !== ADMIN_KEY) {
     cleared = state.cleared;
     raised = state.raised;
     // Alerts on standby don't count: the warp drive only waits for live ones.
-    let n = 0, live = 0;
+    overrides = state.overrides;
+    let n = 0, live = 0, over = 0, decide = 0, pending = 0;
     ALERTS.forEach((a) => {
       const on = !!cleared[a.id], standby = onStandby(a);
       if (!standby) live++;
       if (on) n++;
+      const held = !!(a.override && overrides[a.id] && !on && !standby);
+      if (held) over++;
+      if (a.override && !on && !standby && !held) decide++;
+      if (standby && a.raisedBy && cleared[a.raisedBy]) pending++;
+      rows[a.id].row.classList.toggle("held", held);
       rows[a.id].row.classList.toggle("done", on);
       rows[a.id].row.classList.toggle("standby", standby);
       rows[a.id].btn.classList.toggle("on", on);
       rows[a.id].btn.textContent = standby ? "Raise" : on ? "Cleared" : "Clear";
     });
-    const ready = n === live;
-    document.getElementById("count").textContent = n + "/" + live + " alerts cleared" + (live < ALERTS.length ? " (" + (ALERTS.length - live) + " on standby)" : "");
+    const ready = n + over === live && !pending;
+    document.getElementById("count").textContent = n + "/" + live + " alerts cleared" + (live < ALERTS.length ? " (" + (ALERTS.length - live) + " on standby)" : "") + (over ? ", " + over + " overridden by the crew" : "");
     const warp = document.getElementById("warp");
     warp.classList.toggle("on", state.warped || ready);
     warp.textContent = state.warped ? "🚀 Warp engaged: game complete"
       : ready ? "Warp button is live on the tablet"
+      : decide && n + over + decide === live ? "Warp on hold: the crew must deal with the life-form or override the alert"
       : "Warp offline until all alerts are cleared";
   }, (connected) => {
     document.getElementById("status").textContent = (GameState.isDemo ? "Demo mode · " : "") + (connected ? "● Live" : "○ Reconnecting…");

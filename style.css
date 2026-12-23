@@ -181,6 +181,8 @@ main h2 { font-size: 1.4rem; margin: 0 0 16px; opacity: .92; }
 .lights .ann { min-height: 58px; font-size: .86rem; overflow-wrap: anywhere; }
 .ann.ok { background: #0f3a1e; color: #b6ffcb; box-shadow: inset 0 0 14px rgba(92,255,138,.45), 0 0 10px rgba(92,255,138,.25); }
 .ann.bad { background: #6e0c0c; color: #ffd0d0; box-shadow: inset 0 0 16px rgba(255,59,59,.7), 0 0 14px rgba(255,59,59,.5); }
+/* An alert the crew have overridden: steady amber */
+.ann.held { background: #5a3a08; color: #ffe2ad; box-shadow: inset 0 0 14px rgba(255,176,59,.5), 0 0 10px rgba(255,176,59,.3); }
 .ann.just { animation: lit-up 1.4s ease-out; }
 /* Active alerts flash; render() keeps them all in step. */
 .lights .ann.bad { animation: alarm 1.2s steps(2) infinite; }
@@ -193,6 +195,9 @@ main h2 { font-size: 1.4rem; margin: 0 0 16px; opacity: .92; }
 .diag-status.bad { color: #ff6b5a; text-shadow: 0 0 6px rgba(255,75,35,.75); }
 .diag-controls { text-align: center; }
 #openControls { margin-top: 16px; }
+.override { margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.override[hidden] { display: none; }
+.override .btn.danger { color: #fff0ec; background: linear-gradient(#d8483a, #8e1c14); border-color: #3a0906; text-shadow: 0 1px 0 rgba(0,0,0,.5); box-shadow: 0 4px 0 #3a0906, inset 0 1px 0 rgba(255,255,255,.3); }
 @media (max-width: 480px) { .board { padding: 12px; } .lights { padding: 8px; } .diag-screen { padding: 14px 16px; font-size: 1.3rem; } }
 
 .warp-wrap { margin-top: 26px; padding: 10px; border-radius: 6px; background: repeating-linear-gradient(45deg, var(--hazard) 0 14px, #141414 14px 28px); box-shadow: 0 3px 0 #0b0c0a; }
@@ -204,6 +209,8 @@ main h2 { font-size: 1.4rem; margin: 0 0 16px; opacity: .92; }
   cursor: pointer; font-family: var(--stencil-face); font-size: 1.6rem; color: #0b2a12; text-shadow: 0 1px 0 rgba(255,255,255,.4);
   background: linear-gradient(#9cffb6, #3fbf63); box-shadow: 0 4px 0 #0d3a1a, inset 0 1px 0 rgba(255,255,255,.5); animation: ready 1.6s ease-in-out infinite;
 }
+/* Waiting for the crew to decide about an alert they can override */
+#warpBtn.hold:not(:disabled) { color: #2a1a02; background: linear-gradient(#ffd48a, #d18a1d); box-shadow: 0 4px 0 #4a2f06, inset 0 1px 0 rgba(255,255,255,.5); animation: none; }
 @keyframes ready { 50% { box-shadow: 0 4px 0 #0d3a1a, 0 0 30px rgba(92,255,138,.9), inset 0 1px 0 rgba(255,255,255,.5); } }
 
 /* ---------- Ship's Log: the Klatchian cipher lock ---------- */

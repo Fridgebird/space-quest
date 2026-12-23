@@ -95,14 +95,14 @@ window.ENDING = {
   episode: "Episode 2626",
   heading: "Homecoming",
   intro: [
-    "With every alert cleared, the {ship} leapt back into hyperwarp and dropped out over Earth with hours to spare."
+    "With its warp drive back online, the {ship} leapt back into hyperwarp and dropped out over Earth with hours to spare."
   ],
   // Only added when the cargo has been named in Mission Control.
   cargo: "Its cargo of {cargo} was signed for at Peebles Space Dock, only slightly chewed.",
 
   // Mission Control asks you each `question` and the story uses the paragraph for your answer.
   // `auto` picks an answer if you leave it blank: "exam" means Enlisted if the stowaway passed
-  // the exam, otherwise the first option.
+  // the exam, "Found, not dealt with" if the crew overrode the life-form alert, otherwise the first option.
   outcomes: [
     { key: "droid", question: "Did the crew work out that Unit #ZX29B caused the damage?",
       options: [
@@ -158,6 +158,9 @@ window.ENDING = {
 //    standbyText   What the monitor shows while it's on standby.
 //    raisedBy      OPTIONAL. The id of another alert: this one is raised automatically a few
 //                  seconds after that one is cleared. Otherwise you raise it from Mission Control.
+//    override      OPTIONAL. If set, the crew can choose to override this alert instead of clearing
+//                  it, once it's the only thing holding up the warp drive. Its light turns amber.
+//                  These are the words used on the button and the monitor.
 //    klaxon        OPTIONAL. If true, the alarm keeps sounding every few seconds once it's
 //                  raised, until someone presses the button beside its light.
 window.ALERTS = [
@@ -212,7 +215,19 @@ window.ALERTS = [
     standby: true, raisedBy: "bio-sensors",
     standbyText: ["No data: the ship-wide bio sensors are offline."],
     instructions: ["Unregistered humanoid life-form detected on crew deck.", "Possible stowaway. Alert security team."],
-    clearedText: "Stowaway situation resolved."
+    clearedText: "Stowaway situation resolved.",
+    override: {
+      holdTitle: "WARP ON HOLD: LIFE-FORM ABOARD",
+      offer: "All other systems are ready. The warp drive is on hold until this life-form is dealt with, or the Captain overrides the alert.",
+      button: "Captain's override",
+      warning: ["CAPTAIN'S OVERRIDE. The ship will return to Earth with an unregistered life-form on board. This will be reported to the Earth Port Authority on arrival.",
+        "WARNING: failure to follow Star Corps Directives on stowaways is a court-martial offence. The Captain is advised to read ALL the Directives before continuing.",
+        "Previous override on record: 2626-12-21 21:50, Mongo.",
+        "Does the Captain accept full responsibility?"],
+      confirm: "Yes, override the alert",
+      doneText: ["Alert overridden on the Captain's authority. Unregistered life-form still on board.", "Warp drive released."],
+      withdraw: "Withdraw override"
+    }
   },
   {
     id: "pathogen", title: "Pathogen detected", standbyTitle: "Pathogen monitor", clearedTitle: "Pathogen monitor",

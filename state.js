@@ -5,6 +5,7 @@
 //   names: { ship, cargo, motto, science: true, crew: { "<crewId>": { name } } },
 //   unlocked: { log: true }, raised: { "<alertId>": true },
 //   exam: { candidate: "name", answers: { q0: 1, q9: 3 }, passed: true },
+//   overrides: { "<alertId>": true },  (alerts the crew chose to override instead of clearing)
 //   pathogen: { infected: "<crewId>" },
 //   ending: { droid: "caught", stowaway: "enlisted", kibbles: "solved" } }  (Mission Control's choices for the end crawl)
 
@@ -56,7 +57,7 @@ window.GameState = (function () {
     // Calls cb(state) now and on every change. Optional onConn(bool) reports connection status.
     subscribe(cb, onConn) {
       return init().then(() => {
-        const normalise = (s) => Object.assign({ cleared: {}, warped: false, resetAt: null, names: null, unlocked: {}, raised: {}, exam: {}, pathogen: {}, ending: {} }, s);
+        const normalise = (s) => Object.assign({ cleared: {}, warped: false, resetAt: null, names: null, unlocked: {}, raised: {}, exam: {}, pathogen: {}, ending: {}, overrides: {} }, s);
         if (isDemo) {
           const fire = () => cb(normalise(readDemo()));
           window.addEventListener("storage", (e) => { if (e.key === demoKey) fire(); });
@@ -109,6 +110,20 @@ window.GameState = (function () {
           writeDemo(s);
         } else {
           return ref.child("raised/" + id).set(raised ? true : null);
+        }
+      });
+    },
+
+    // The crew override an alert (or withdraw it), so it no longer holds up the warp drive.
+    setOverride(id, on) {
+      return init().then(() => {
+        if (isDemo) {
+          const s = readDemo();
+          s.overrides = s.overrides || {};
+          if (on) s.overrides[id] = true; else delete s.overrides[id];
+          writeDemo(s);
+        } else {
+          return ref.child("overrides/" + id).set(on ? true : null);
         }
       });
     },
@@ -212,7 +227,7 @@ window.GameState = (function () {
       const resetAt = Date.now();
       return init().then(() => {
         if (isDemo) return writeDemo({ resetAt, names: readDemo().names || null });
-        return ref.update({ cleared: null, warped: null, unlocked: null, raised: null, exam: null, pathogen: null, ending: null, resetAt });
+        return ref.update({ cleared: null, warped: null, unlocked: null, raised: null, exam: null, pathogen: null, ending: null, overrides: null, resetAt });
       });
     }
   };

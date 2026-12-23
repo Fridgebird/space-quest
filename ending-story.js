@@ -6,6 +6,8 @@ window.EndingStory = (function () {
     const chosen = state.ending && state.ending[o.key];
     if (chosen && o.options.some((opt) => opt.value === chosen)) return chosen;
     if (o.auto === "exam" && state.exam && state.exam.passed && o.options.some((opt) => opt.value === "enlisted")) return "enlisted";
+    if (o.auto === "exam" && state.overrides && state.overrides[EXAM.clears] && !(state.cleared && state.cleared[EXAM.clears])
+      && o.options.some((opt) => opt.value === "ignored")) return "ignored";
     return o.options[0].value;
   }
 
@@ -48,7 +50,7 @@ window.EndingStory = (function () {
         if (state.exam && state.exam.passed) credits.push([c.role, state.exam.candidate || nameOf(state, c.id)]);
         return;
       }
-      if (c.droid) { credits.push([c.role, "Unit #ZX29B"]); return; }
+      if (c.droid) { const droid = nameOf(state, c.id); credits.push([c.role, "Unit #ZX29B" + (droid ? " (" + droid + ")" : "")]); return; }
       const name = nameOf(state, c.id);
       if (name) credits.push([c.role, name]);
     });
