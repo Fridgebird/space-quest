@@ -109,7 +109,7 @@ function renderNames(names, enlisted, candidate) {
   // passed the Star Corps exam.
   const files = $("crewFiles");
   files.innerHTML = "";
-  const listed = CREW.filter((c) => (!c.optional || n.science) && (!c.stowaway || enlisted));
+  const listed = CREW.filter((c) => (!c.optional || n.extra) && (!c.stowaway || enlisted));
   // Crew take the pods in CREW order, skipping the one the stowaway used. The droid has none.
   let pod = 0;
   const entries = listed.map((c) => {
@@ -1030,7 +1030,7 @@ GameState.subscribe((state) => {
     Object.keys(crew).forEach((id) => { if (crew[id] && crew[id].name) names[id] = crew[id].name; });
     const stowAlert = ALERTS.find((a) => a.id === EXAM.clears);
     BioScan.setState({
-      crew: names, science: !!(state.names && state.names.science), enlisted: !!state.exam.passed, candidate: state.exam.candidate || "",
+      crew: names, extra: !!(state.names && state.names.extra), enlisted: !!state.exam.passed, candidate: state.exam.candidate || "",
       stowawayFound: !!(stowAlert && (raised[stowAlert.id] || cleared[stowAlert.id])),
       infected: state.pathogen.infected || null, active: isActive(scanAlert), cured: !!cleared[scanAlert.id]
     });

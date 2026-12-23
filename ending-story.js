@@ -45,7 +45,7 @@ window.EndingStory = (function () {
     // The crew list: everyone with a name, in manifest order. The stowaway only if enlisted.
     const credits = [];
     CREW.forEach((c) => {
-      if (c.optional && !n.science) return;
+      if (c.optional && !n.extra) return;
       if (c.stowaway) {
         if (state.exam && state.exam.passed) credits.push([c.role, state.exam.candidate || nameOf(state, c.id)]);
         return;

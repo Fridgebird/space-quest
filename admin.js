@@ -143,8 +143,8 @@ if (key !== ADMIN_KEY) {
     e.preventDefault();
     const crew = {};
     crewRows.forEach((r) => { crew[r.c.id] = { name: r.input.value.trim() }; });
-    const science = crewRows.find((r) => r.playing);
-    const names = { ship: shipInput.value.trim(), cargo: cargoInput.value.trim(), motto: mottoInput.value.trim(), crew, science: science ? science.playing.checked : false };
+    const extra = crewRows.find((r) => r.playing);
+    const names = { ship: shipInput.value.trim(), cargo: cargoInput.value.trim(), motto: mottoInput.value.trim(), crew, extra: extra ? extra.playing.checked : false };
     saved.textContent = "Sending…"; saved.className = "saved pending";
     GameState.setNames(names).then(() => {
       dirty = false;
@@ -162,7 +162,7 @@ if (key !== ADMIN_KEY) {
     crewRows.forEach((r) => {
       const saved = (n.crew && n.crew[r.c.id]) || {};
       r.input.value = saved.name || "";
-      if (r.playing) r.playing.checked = !!n.science;
+      if (r.playing) r.playing.checked = !!n.extra;
       refreshRow(r);
     });
     // Open the section until the ship has a name.
@@ -214,7 +214,7 @@ if (key !== ADMIN_KEY) {
     const pick = document.getElementById("infectedPick");
     if (pick) {
       const crew = (state.names && state.names.crew) || {};
-      const opts = [["", "Choose…"]].concat(CREW.filter((c) => !c.droid).map((c) => [c.id,
+      const opts = [["", "Choose…"]].concat(CREW.filter((c) => !c.droid && (!c.optional || (state.names && state.names.extra) || state.pathogen.infected === c.id)).map((c) => [c.id,
         ((c.stowaway && state.exam.candidate) || (crew[c.id] && crew[c.id].name) || "(no name)") + " (" + (c.stowaway ? "Stowaway" : c.role) + ")"]));
       const key = JSON.stringify(opts);
       if (pick.dataset.key !== key) {

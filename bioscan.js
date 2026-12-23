@@ -21,7 +21,7 @@ window.BioScan = (function () {
   // Who can be scanned: the manifest, plus the stowaway once the bio sensors have found them.
   function subjects() {
     const s = state;
-    const listed = CREW.filter((c) => (!c.optional || s.science) && (!c.stowaway || s.enlisted));
+    const listed = CREW.filter((c) => (!c.optional || s.extra) && (!c.stowaway || s.enlisted));
     const list = listed.map((c) => {
       const name = (c.stowaway && s.candidate) || s.crew[c.id] || "";
       return { c, name: name || c.role, role: name ? c.role : "" };
@@ -117,7 +117,7 @@ window.BioScan = (function () {
 
   return {
     mount(container) { root = container; },
-    // s: { crew: { id: name }, science, enlisted, candidate, stowawayFound, infected, active, cured }
+    // s: { crew: { id: name }, extra, enlisted, candidate, stowawayFound, infected, active, cured }
     setState(s) {
       const key = JSON.stringify(s);
       if (key === stateKey) return;

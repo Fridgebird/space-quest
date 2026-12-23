@@ -43,7 +43,7 @@ window.SHIP = {
 
 // 5) Crew Manifest screen: one entry per post. Names are added from Mission
 //    Control on the day; the manifest lists the crew alphabetically by name. `rank` is shown on the personnel file.
-//    `optional: true` posts only appear when you tick "Playing today" in Mission Control.
+//    The `optional: true` post is for an extra player: it only appears when you tick "Playing today" in Mission Control.
 //    `droid: true` is the ship's own droid: it has no stasis pod.
 //    `stowaway: true` is the stowaway: only listed once they pass the Star Corps exam,
 //    and then in the stasis pod nobody else used. The stowaway is otherwise never
@@ -53,11 +53,11 @@ window.CREW = [
   { id: "captain", role: "Captain", rank: "Captain", staff: "2626-0001" },
   { id: "first", role: "First Officer", rank: "Commander", staff: "2626-0117" },
   { id: "engineer", role: "Chief Engineer", rank: "Lieutenant Commander", staff: "2626-0451" },
-  { id: "helm", role: "Navigator/Helm", rank: "Lieutenant", staff: "2626-0880" },
+  { id: "helm", role: "Navigator", rank: "Lieutenant", staff: "2626-0880" },
   { id: "medical", role: "Medical Officer", rank: "Lieutenant Commander", staff: "2626-1203" },
-  { id: "security", role: "Chief of Security", rank: "Lieutenant", staff: "2626-0640" },
-  { id: "comms", role: "Communications Officer", rank: "Lieutenant (junior grade)", staff: "2626-0042" },
-  { id: "science", role: "Science Officer", rank: "Ensign", staff: "2626-0973", optional: true },
+  { id: "security", role: "Chief Security Officer", rank: "Lieutenant", staff: "2626-0640" },
+  { id: "science", role: "Science Officer", rank: "Ensign", staff: "2626-0973" },
+  { id: "comms", role: "Communications Officer", rank: "Lieutenant (junior grade)", staff: "2626-0042", optional: true },
   { id: "droid", role: "Service Droid", rank: "None (ship's property)", staff: "N/A", droid: true },
   { id: "stowaway", role: "Ensign (temporary, enlisted in flight)", rank: "Ensign", staff: "2626-1225", stowaway: true }
 ];
