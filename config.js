@@ -56,7 +56,7 @@ window.CREW = [
   { id: "helm", role: "Navigator", rank: "Lieutenant", staff: "2626-0880" },
   { id: "medical", role: "Medical Officer", rank: "Lieutenant Commander", staff: "2626-1203" },
   { id: "security", role: "Chief Security Officer", rank: "Lieutenant", staff: "2626-0640" },
-  { id: "science", role: "Science Officer", rank: "Ensign", staff: "2626-0973" },
+  { id: "science", role: "Science Officer", rank: "Lieutenant", staff: "2626-0973" },
   { id: "comms", role: "Communications Officer", rank: "Lieutenant (junior grade)", staff: "2626-0042", optional: true },
   { id: "droid", role: "Service Droid", rank: "None (ship's property)", staff: "N/A", droid: true },
   { id: "stowaway", role: "Ensign (temporary, enlisted in flight)", rank: "Ensign", staff: "2626-1225", stowaway: true }
