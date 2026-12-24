@@ -233,8 +233,9 @@ window.ALERTS = [
     id: "pathogen", title: "Pathogen detected", standbyTitle: "Pathogen monitor", clearedTitle: "Pathogen monitor",
     standby: true, bioscan: true, klaxon: true,
     standbyText: ["Air conditioning filters clear. No pathogens detected."],
-    instructions: ["Andromeda strain detected in the air conditioning system. One crew member is infected.",
-      "Medical officer: use the bio-scan to identify the infected crew member, isolate them in Quarantine and administer the antidote."],
+    instructions: ["Pathogen known as the Andromeda Strain detected in the air conditioning system. Levels indicate one crew member is infected.",
+      "Medical officer: scan each crew member in turn with the yellow standard issue medical scanner and run bio-scan to identify the infected crew member.",
+      "Recommended procedure: isolate the infected crew member in Quarantine and consult the medical handbook for the antidote."],
     clearedText: "Andromeda strain eradicated. Patient recovering."
   },
   {
@@ -393,9 +394,8 @@ window.STAR_CORPS = {
 };
 
 // 13) Star Corps Entrance Examination. The crew can change any answer at any time; marking
-//     only ever says PASS or FAIL, never the score or which answers are wrong.
+//     says PASS or FAIL and how many answers were right, never which ones. They can resubmit straight away.
 //     passMark      How many answers must be right to pass.
-//     retrySeconds  How long they must wait to resubmit after a fail.
 //     clears        The alert that clears on a pass (the stowaway then joins the manifest).
 //     The exam marks itself: submitting passes automatically when at least `passMark`
 //     answers are right. (Mission Control's Pass now button is only an override.)
@@ -406,7 +406,6 @@ window.STAR_CORPS = {
 //     (from the pre-game exercise).
 window.EXAM = {
   passMark: 10,
-  retrySeconds: 30,
   clears: "stowaway",
   questions: [
     { q: "What is the approximate speed of light in a vacuum?", options: ["30,000 km per second", "300,000 km per second", "3,000,000 km per second", "1,235 km per hour"], answer: 1 },

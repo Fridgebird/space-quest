@@ -1,6 +1,6 @@
 // Star Corps menu item: a terminal with the Entrance Examination and some screens that are
 // just there for atmosphere. The exam answers are shared game state (so Mission Control can
-// see them and a refresh keeps them). Marking only ever says PASS or FAIL.
+// see them and a refresh keeps them). Marking says PASS or FAIL and how many were right, never which ones.
 window.StarCorps = (function () {
   const Q = EXAM.questions;
   const LETTERS = "ABCDEFGH";
@@ -23,7 +23,7 @@ window.StarCorps = (function () {
   let exam = { answers: {}, passed: false, candidate: "" }, examKey = null, crewNames = [];
   const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   let page = "menu"; // "menu", "exam", or the number of a screen in STAR_CORPS.screens
-  let current = 0, verdict = "", marking = false, lockUntil = 0, lockTimer = null;
+  let current = 0, verdict = "", marking = false;
 
   function render() {
     if (!root) return;
@@ -162,7 +162,7 @@ window.StarCorps = (function () {
   const hasAnswer = (i) => exam.answers["q" + i] != null && exam.answers["q" + i] !== "";
   function answer(i, value) {
     exam.answers["q" + i] = value; // show it straight away; the shared state catches up
-    verdict = "";
+    if (verdict.indexOf("RESULT") !== 0) verdict = ""; // keep the last score on show while they change answers
     GameState.setExamAnswer(i, value).catch(() => { verdict = "TRANSMISSION FAILED. TRY AGAIN."; render(); });
     render();
   }
@@ -178,14 +178,13 @@ window.StarCorps = (function () {
   function updateSubmit() {
     const b = document.getElementById("corpsSubmit");
     if (!b) return;
-    const wait = Math.ceil((lockUntil - Date.now()) / 1000);
-    b.disabled = marking || wait > 0;
-    b.textContent = marking ? "Marking..." : wait > 0 ? "Resubmit in " + wait + "s" : "Submit for marking";
+    b.disabled = marking;
+    b.textContent = marking ? "Marking..." : "Submit for marking";
   }
 
   function submitPaper() {
     saveTyped();
-    if (marking || lockUntil > Date.now()) return;
+    if (marking) return;
     if (ExamMarking.answered(exam.answers) < Q.length) {
       verdict = "ANSWER EVERY QUESTION BEFORE SUBMITTING.";
       Sfx.buzz();
@@ -202,10 +201,7 @@ window.StarCorps = (function () {
         if (onPass) onPass();
       } else {
         Sfx.buzz();
-        verdict = "RESULT: FAIL. The candidate has not met the required standard. Review your answers and resubmit.";
-        lockUntil = Date.now() + EXAM.retrySeconds * 1000;
-        clearInterval(lockTimer);
-        lockTimer = setInterval(() => { updateSubmit(); if (lockUntil <= Date.now()) clearInterval(lockTimer); }, 1000);
+        verdict = "RESULT: FAIL. " + ExamMarking.score(exam.answers) + " out of " + Q.length + " answers correct. The candidate has not met the required standard. Review your answers and resubmit.";
       }
       render();
     }, 3000);
@@ -232,6 +228,6 @@ window.StarCorps = (function () {
     // The Star Corps motto from Mission Control, shown in place of {motto} in the exam.
     setMotto(m) { if ((m || "") !== motto) { motto = m || ""; render(); } },
     // Back to the menu (used when the game is reset).
-    reset() { page = "menu"; current = 0; verdict = ""; marking = false; lockUntil = 0; render(); }
+    reset() { page = "menu"; current = 0; verdict = ""; marking = false; render(); }
   };
 })();
