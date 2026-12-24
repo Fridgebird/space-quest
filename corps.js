@@ -1,6 +1,6 @@
 // Star Corps menu item: a terminal with the Entrance Examination and some screens that are
 // just there for atmosphere. The exam answers are shared game state (so Mission Control can
-// see them and a refresh keeps them). Marking says PASS or FAIL and how many were right, never which ones.
+// see them and a refresh keeps them). Marking only ever says PASS or FAIL.
 window.StarCorps = (function () {
   const Q = EXAM.questions;
   const LETTERS = "ABCDEFGH";
@@ -162,7 +162,7 @@ window.StarCorps = (function () {
   const hasAnswer = (i) => exam.answers["q" + i] != null && exam.answers["q" + i] !== "";
   function answer(i, value) {
     exam.answers["q" + i] = value; // show it straight away; the shared state catches up
-    if (verdict.indexOf("RESULT") !== 0) verdict = ""; // keep the last score on show while they change answers
+    verdict = "";
     GameState.setExamAnswer(i, value).catch(() => { verdict = "TRANSMISSION FAILED. TRY AGAIN."; render(); });
     render();
   }
@@ -201,7 +201,7 @@ window.StarCorps = (function () {
         if (onPass) onPass();
       } else {
         Sfx.buzz();
-        verdict = "RESULT: FAIL. " + ExamMarking.score(exam.answers) + " out of " + Q.length + " answers correct. The candidate has not met the required standard. Review your answers and resubmit.";
+        verdict = "RESULT: FAIL. The candidate has not met the required standard. Review your answers and resubmit.";
       }
       render();
     }, 3000);

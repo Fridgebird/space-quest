@@ -394,7 +394,7 @@ window.STAR_CORPS = {
 };
 
 // 13) Star Corps Entrance Examination. The crew can change any answer at any time; marking
-//     says PASS or FAIL and how many answers were right, never which ones. They can resubmit straight away.
+//     only ever says PASS or FAIL, never the score or which answers are wrong. They can resubmit straight away.
 //     passMark      How many answers must be right to pass.
 //     clears        The alert that clears on a pass (the stowaway then joins the manifest).
 //     The exam marks itself: submitting passes automatically when at least `passMark`

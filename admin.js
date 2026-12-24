@@ -68,7 +68,7 @@ if (key !== ADMIN_KEY) {
   });
 
   // The Ship's Log: the crew unlock it with the cipher; you can unlock or lock it here.
-  // The Star Corps exam: you see the score; the crew see PASS or FAIL and the number right.
+  // The Star Corps exam: you see the score; the crew only ever see PASS or FAIL.
   let examPassed = false;
   document.getElementById("examBtn").addEventListener("click", () => {
     if (examPassed) {
